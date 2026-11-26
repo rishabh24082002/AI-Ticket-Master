@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSocket } from '../socket/SocketProvider';
 
-/**
- * Joins the Socket.IO room of a ticket (re-joining after reconnects) and tracks
- * who is typing in it. Returns { typingUsers, setTyping }.
- */
 export function useTicketRoom(ticketId) {
   const socket = useSocket();
   const [typingUsers, setTypingUsers] = useState([]);
@@ -23,7 +19,6 @@ export function useTicketRoom(ticketId) {
         const others = prev.filter((u) => u.id !== user.id);
         return isTyping ? [...others, user] : others;
       });
-      // Safety net in case the "stopped typing" event is lost.
       if (isTyping) timers.set(user.id, setTimeout(() => setTypingUsers((p) => p.filter((u) => u.id !== user.id)), 5000));
     };
     socket.on('typing', onTyping);

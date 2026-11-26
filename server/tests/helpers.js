@@ -10,7 +10,7 @@ let mongod;
 export async function startDb() {
   mongod = await MongoMemoryServer.create();
   await mongoose.connect(mongod.getUri('supportiq-test'));
-  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes())); // text index for search tests
+  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
 }
 
 export async function stopDb() {

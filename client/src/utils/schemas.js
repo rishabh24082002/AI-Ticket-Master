@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-/** Client-side schemas mirror the API's rules, so users get instant feedback before a round-trip. */
 const email = z.string().trim().min(1, 'Email is required').pipe(z.email('Enter a valid email address'));
 const password = z
   .string()

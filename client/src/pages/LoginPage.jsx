@@ -24,13 +24,11 @@ export default function LoginPage() {
     formState: { errors },
   } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
 
-  // On success the GuestRoute redirects automatically once the session is stored.
   const onSubmit = async (values) => {
     try {
       const { user } = await login(values).unwrap();
       toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
     } catch {
-      /* rendered below */
     }
   };
 

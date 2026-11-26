@@ -8,7 +8,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
-    // Dev proxy => the browser talks to a single origin, exactly like the production setup.
     proxy: {
       '/api': { target: API_TARGET, changeOrigin: true },
       '/socket.io': { target: API_TARGET, ws: true, changeOrigin: true },
@@ -19,7 +18,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.js'],
-    env: { VITE_API_URL: 'http://localhost:3000/api' }, // Node's fetch needs absolute URLs
+    env: { VITE_API_URL: 'http://localhost:3000/api' },
     css: false,
   },
 });

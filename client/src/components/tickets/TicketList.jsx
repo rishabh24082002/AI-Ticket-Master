@@ -30,13 +30,11 @@ export function TicketListSkeleton({ rows = 6 }) {
   );
 }
 
-/** Desktop: semantic table. Mobile: stacked cards. Same data, responsive presentation. */
 export function TicketList({ tickets, showCustomer, showAI }) {
   const navigate = useNavigate();
 
   return (
     <>
-      {/* Mobile cards */}
       <ul className="divide-y divide-slate-100 md:hidden">
         {tickets.map((t) => (
           <li key={t._id}>
@@ -58,7 +56,6 @@ export function TicketList({ tickets, showCustomer, showAI }) {
         ))}
       </ul>
 
-      {/* Desktop table */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-medium tracking-wide text-slate-500 uppercase">

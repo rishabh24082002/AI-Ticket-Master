@@ -40,7 +40,7 @@ describe('LoginPage', () => {
 
     await waitFor(() => expect(store.getState().auth.status).toBe('authenticated'));
     expect(store.getState().auth.accessToken).toBe('abc');
-    expect(localStorage.length).toBe(0); // the token is never persisted to storage
+    expect(localStorage.length).toBe(0);
   });
 
   it('shows the server error message on failed login', async () => {

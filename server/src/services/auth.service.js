@@ -9,7 +9,6 @@ const issueTokens = (user) => ({
   refreshToken: signRefreshToken(user),
 });
 
-/** Public sign-up always creates a customer; staff accounts are created by admins. */
 export async function register({ name, email, password }) {
   const exists = await User.exists({ email });
   if (exists) throw ApiError.conflict('An account with this email already exists');
@@ -19,7 +18,6 @@ export async function register({ name, email, password }) {
 
 export async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+password +tokenVersion');
-  // Same message for unknown email and wrong password -> no account enumeration.
   if (!user || !(await user.comparePassword(password))) throw ApiError.unauthorized('Invalid email or password');
   if (!user.isActive) throw ApiError.forbidden('This account has been deactivated');
 
@@ -28,7 +26,6 @@ export async function login({ email, password }) {
   return { user: user.toJSON(), ...issueTokens(user) };
 }
 
-/** Validates the refresh token and rotates it (a new refresh token is issued on every use). */
 export async function refresh(refreshToken) {
   if (!refreshToken) throw ApiError.unauthorized('No refresh token');
   let payload;
@@ -45,7 +42,6 @@ export async function refresh(refreshToken) {
   return { user: user.toJSON(), ...issueTokens(user) };
 }
 
-/** Revokes every refresh token of the user (all devices). */
 export async function revokeSessions(userId) {
   await User.updateOne({ _id: userId }, { $inc: { tokenVersion: 1 } });
 }
@@ -56,7 +52,7 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
     throw ApiError.badRequest('Current password is incorrect');
   }
   user.password = newPassword;
-  user.tokenVersion += 1; // sign out other sessions
+  user.tokenVersion += 1;
   await user.save();
   return { user: user.toJSON(), ...issueTokens(user) };
 }

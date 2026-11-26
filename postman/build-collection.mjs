@@ -1,7 +1,3 @@
-/**
- * Generates the Postman collection + environment (keeps the JSON valid and in sync with the API).
- *   node postman/build-collection.mjs
- */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -82,7 +78,6 @@ const collection = {
         loginAs('Admin', 'adminEmail', 'adminPassword'),
         loginAs('Agent', 'agentEmail', 'agentPassword'),
         loginAs('Customer', 'customerEmail', 'customerPassword'),
-        // Register last, so the profile/password requests below act on this throwaway account.
         req('Register customer', 'POST', '/auth/register', {
           body: { name: 'Postman Tester', email: 'postman.{{$timestamp}}@example.com', password: 'Passw0rd!' },
           test: saveToken,

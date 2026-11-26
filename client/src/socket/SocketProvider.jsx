@@ -13,14 +13,6 @@ const SocketContext = createContext(null);
 // eslint-disable-next-line react-refresh/only-export-components
 export const useSocket = () => useContext(SocketContext);
 
-/**
- * Owns the single Socket.IO connection for the logged-in user and bridges server events
- * into Redux / RTK Query:
- *   message:new        -> appended straight into the cached conversation (no refetch)
- *   ticket:* events    -> batched cache-tag invalidation (lists, details, stats refetch)
- *   notification       -> toast + notification centre
- *   presence:update    -> online staff list (admin)
- */
 export function SocketProvider({ children }) {
   const store = useStore();
   const dispatch = useDispatch();
@@ -32,13 +24,11 @@ export function SocketProvider({ children }) {
     if (!userId) return undefined;
 
     const s = io(SOCKET_URL, {
-      // Callback form => every (re)connect reads the CURRENT access token from the store.
       auth: (cb) => cb({ token: store.getState().auth.accessToken }),
       withCredentials: true,
       transports: ['websocket', 'polling'],
     });
 
-    // Batch tag invalidations so a burst of events causes one refetch per query.
     let pending = [];
     let timer = null;
     const invalidate = (...tags) => {
@@ -54,7 +44,7 @@ export function SocketProvider({ children }) {
       invalidate({ type: 'Ticket', id: 'LIST' }, { type: 'Ticket', id: ticket._id ?? ticket.id }, 'Stats', 'Agents');
 
     s.on('connect', () => {
-      setSocket(s); // expose the socket once it's usable
+      setSocket(s);
       dispatch(connectionChanged(true));
       if (role === 'admin') s.emit('presence:get', (res) => res?.ok && dispatch(onlineStaffChanged(res.onlineStaff)));
     });
@@ -62,7 +52,6 @@ export function SocketProvider({ children }) {
     s.on('connect_error', async (err) => {
       dispatch(connectionChanged(false));
       if (/token|auth/i.test(err.message)) {
-        // Access token expired while offline: refresh it, then retry the handshake.
         const ok = await refreshSession({
           dispatch,
           getState: store.getState,

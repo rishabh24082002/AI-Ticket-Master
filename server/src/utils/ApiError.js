@@ -1,7 +1,3 @@
-/**
- * Operational error with an HTTP status code. Anything thrown that is NOT an ApiError
- * is treated as an unexpected bug by the error handler (500, details hidden in production).
- */
 export class ApiError extends Error {
   constructor(statusCode, message, details = undefined) {
     super(message);

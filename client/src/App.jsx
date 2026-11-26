@@ -6,7 +6,6 @@ import { PageLoader } from './components/ui/Spinner';
 import { useBootstrapSession } from './hooks/useBootstrapSession';
 import { ROLES } from './utils/constants';
 
-// Route-level code splitting: each page (and heavy deps like the chart library) loads on demand.
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));

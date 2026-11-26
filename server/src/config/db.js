@@ -4,10 +4,6 @@ import { logger } from '../utils/logger.js';
 
 let memoryServer = null;
 
-/**
- * Connects to MongoDB. With USE_IN_MEMORY_DB=true an ephemeral mongod is started
- * (handy for demos / reviewers without a local MongoDB install).
- */
 export async function connectDB(uri = config.db.uri) {
   let target = uri;
 
@@ -22,7 +18,7 @@ export async function connectDB(uri = config.db.uri) {
   await mongoose.connect(target, {
     maxPoolSize: 20,
     serverSelectionTimeoutMS: 10_000,
-    autoIndex: !config.isProd, // in production, indexes are built via `syncIndexes` on boot below
+    autoIndex: !config.isProd,
   });
 
   if (config.isProd) {

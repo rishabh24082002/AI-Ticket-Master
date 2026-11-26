@@ -1,13 +1,3 @@
-/**
- * Thin wrapper around the Socket.IO server so services can publish events without importing
- * the transport. When no io instance is registered (unit/integration tests) every call is a no-op.
- *
- * Room layout:
- *   user:<id>             - every socket of one user (notifications)
- *   role:admin|agent      - all staff of a role
- *   ticket:<id>           - everyone currently viewing a ticket (customer + staff)
- *   ticket:<id>:staff     - staff viewing a ticket (receives internal notes)
- */
 let io = null;
 
 export const registerIO = (instance) => {
@@ -24,21 +14,15 @@ export const rooms = {
 
 const idOf = (ref) => (ref?._id ?? ref)?.toString();
 
-/** Staff who should hear about a change to this ticket's metadata. */
 function staffAudience(ticket, { extraUserIds = [], notifyAgentQueue = false }) {
   const targets = new Set([rooms.role('admin')]);
   const assignee = idOf(ticket.assignedTo);
-  // Unassigned tickets live in the shared agent queue; a claim must also reach the queue so it disappears.
   if (assignee) targets.add(rooms.user(assignee));
   if (!assignee || notifyAgentQueue) targets.add(rooms.role('agent'));
   for (const id of extraUserIds) if (id) targets.add(rooms.user(id));
   return [...targets];
 }
 
-/**
- * Staff receive the full ticket; the customer receives a copy without staff-only fields
- * (AI sentiment/summary), mirroring what the REST API returns to each role.
- */
 export function emitTicketEvent(event, ticket, options = {}) {
   if (!io) return;
   const full = typeof ticket.toJSON === 'function' ? ticket.toJSON() : { ...ticket };

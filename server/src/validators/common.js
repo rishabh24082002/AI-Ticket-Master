@@ -10,7 +10,6 @@ export const pagination = {
   limit: z.coerce.number().int().min(1).max(PAGINATION.MAX_LIMIT).default(PAGINATION.DEFAULT_LIMIT),
 };
 
-/** Accepts `?status=open,closed` or `?status=open&status=closed` and yields a validated array. */
 export const csvEnum = (values) =>
   z.preprocess((v) => {
     if (v === undefined || v === '') return undefined;
@@ -23,7 +22,6 @@ export const booleanString = z
   .transform((v) => v === 'true')
   .optional();
 
-/** Escapes user text before it's used inside a RegExp (prevents ReDoS / regex injection). */
 export const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export const email = z.string().trim().toLowerCase().pipe(z.email('Invalid email address')).pipe(z.string().max(254));

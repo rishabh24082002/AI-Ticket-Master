@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { useDispatch, useStore } from 'react-redux';
 import { refreshSession } from '../services/baseApi';
 
-/** On first load, silently restores the session from the httpOnly refresh cookie. */
 export function useBootstrapSession() {
   const dispatch = useDispatch();
   const store = useStore();

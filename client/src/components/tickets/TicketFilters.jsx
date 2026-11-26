@@ -9,10 +9,6 @@ const selectCls = 'h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-s
 
 const STATUS_OPTIONS = [{ value: ACTIVE_PARAM, label: 'Active (not resolved)' }, ...STATUSES];
 
-/**
- * Single-choice dropdown that still displays multi-value filters correctly: links such as
- * `?priority=urgent,high` (from dashboard cards) show "Urgent + High" instead of a misleading "All".
- */
 export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
   const known = !value || options.some((o) => o.value === value);
   const allOptions = known
@@ -38,13 +34,11 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
   const [search, setSearch] = useState(params.search ?? '');
   const debounced = useDebounce(search);
 
-  // Push the debounced search into the URL (300ms after the user stops typing).
   useEffect(() => {
     if ((params.search ?? '') !== debounced) update({ search: debounced || undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
 
-  // Keep the input in sync when filters are reset or URL changes externally.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setSearch(params.search ?? ''), [params.search]);
 

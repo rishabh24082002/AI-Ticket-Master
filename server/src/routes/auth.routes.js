@@ -8,10 +8,6 @@ import { changePasswordSchema, loginSchema, registerSchema, updateProfileSchema 
 
 const router = Router();
 
-/**
- * CSRF defence-in-depth for the cookie-authenticated refresh endpoint: browsers can't send a
- * custom header cross-site without a CORS preflight, which our CORS whitelist rejects.
- */
 const requireXhrHeader = (req, _res, next) => {
   if (req.get('x-requested-with') !== 'XMLHttpRequest') throw ApiError.forbidden('Missing X-Requested-With header');
   next();

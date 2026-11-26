@@ -1,6 +1,5 @@
 import { baseApi, unwrap } from './baseApi';
 
-/** Removes empty values so URLs stay clean and cache keys stay stable. */
 const cleanParams = (params = {}) =>
   Object.fromEntries(
     Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)),
@@ -34,13 +33,11 @@ export const ticketsApi = baseApi.injectEndpoints({
     updateTicket: build.mutation({
       query: ({ id, ...body }) => ({ url: `/tickets/${id}`, method: 'PATCH', body }),
       transformResponse: (r) => r.data.ticket,
-      // Write the server's answer straight into the detail cache (no refetch needed).
       async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
           dispatch(ticketsApi.util.upsertQueryData('getTicket', id, data));
         } catch {
-          /* handled by caller */
         }
       },
       invalidatesTags: [{ type: 'Ticket', id: 'LIST' }, 'Stats', 'Analytics'],
@@ -53,7 +50,6 @@ export const ticketsApi = baseApi.injectEndpoints({
           const { data } = await queryFulfilled;
           dispatch(ticketsApi.util.upsertQueryData('getTicket', id, data));
         } catch {
-          /* handled by caller */
         }
       },
       invalidatesTags: [{ type: 'Ticket', id: 'LIST' }, 'Stats', 'Agents', 'Analytics'],
@@ -81,7 +77,6 @@ export const ticketsApi = baseApi.injectEndpoints({
           const { data } = await queryFulfilled;
           dispatch(appendMessage(ticketId, data));
         } catch {
-          /* handled by caller */
         }
       },
     }),
@@ -94,7 +89,6 @@ export const ticketsApi = baseApi.injectEndpoints({
           const { data } = await queryFulfilled;
           dispatch(ticketsApi.util.upsertQueryData('getTicket', id, data));
         } catch {
-          /* handled by caller */
         }
       },
     }),
@@ -109,7 +103,6 @@ export const ticketsApi = baseApi.injectEndpoints({
   }),
 });
 
-/** Appends a message to the latest-page cache of a ticket, ignoring duplicates (REST + socket echo). */
 export const appendMessage = (ticketId, message) =>
   ticketsApi.util.updateQueryData('getMessages', { ticketId }, (draft) => {
     if (!draft.messages.some((m) => m._id === message._id)) draft.messages.push(message);

@@ -72,12 +72,10 @@ export function AppLayout() {
 
   return (
     <div className="flex h-full">
-      {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:block">
         <Sidebar user={user} />
       </aside>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)} />

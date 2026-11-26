@@ -68,7 +68,7 @@ describe('BarList', () => {
       />,
     );
     const items = screen.getAllByRole('listitem');
-    expect(items[0]).toHaveAccessibleName('Bug: 3 (75%)'); // ranked: largest first
+    expect(items[0]).toHaveAccessibleName('Bug: 3 (75%)');
     expect(items[1]).toHaveAccessibleName('Billing: 1 (25%)');
   });
 

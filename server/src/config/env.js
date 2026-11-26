@@ -1,11 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-/**
- * Centralised, validated configuration.
- * The process refuses to start with a clear message if a required variable is missing/invalid,
- * instead of failing later in some obscure code path.
- */
 const bool = z
   .union([z.boolean(), z.string()])
   .transform((v) => v === true || v === 'true' || v === '1');
@@ -23,9 +18,7 @@ const schema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
 
-  // Comma separated list of allowed browser origins
   CLIENT_URL: z.string().default('http://localhost:5173'),
-  // Serve the built React app (client/dist) from Express - single-origin deployment
   SERVE_CLIENT: bool.default(false),
   COOKIE_SECURE: bool.optional(),
   COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),

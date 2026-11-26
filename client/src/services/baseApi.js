@@ -4,7 +4,7 @@ import { API_URL } from '../utils/config';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_URL,
-  credentials: 'include', // send the httpOnly refresh cookie to /auth endpoints
+  credentials: 'include',
   prepareHeaders(headers, { getState }) {
     const token = getState().auth.accessToken;
     if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -13,10 +13,6 @@ const rawBaseQuery = fetchBaseQuery({
   },
 });
 
-/**
- * Single-flight refresh: if many requests hit 401 at once, only ONE refresh call is made
- * and the others wait for it, then retry with the new token.
- */
 let refreshPromise = null;
 
 export async function refreshSession(api, extraOptions) {
@@ -48,7 +44,6 @@ async function baseQueryWithReauth(args, api, extraOptions) {
   return result;
 }
 
-/** One API slice; feature endpoints are injected from their own files (code-split friendly). */
 export const baseApi = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth,
@@ -56,5 +51,4 @@ export const baseApi = createApi({
   endpoints: () => ({}),
 });
 
-/** Unwraps the server's `{ success, data }` envelope. */
 export const unwrap = (response) => response.data;

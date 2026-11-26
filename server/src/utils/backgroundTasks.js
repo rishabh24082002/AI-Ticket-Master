@@ -1,9 +1,5 @@
 import { logger } from './logger.js';
 
-/**
- * Tracks fire-and-forget work (e.g. AI triage after a ticket is created) so that
- * graceful shutdown and tests can wait for it to finish via `drain()`.
- */
 const pending = new Set();
 
 export function runInBackground(label, fn) {

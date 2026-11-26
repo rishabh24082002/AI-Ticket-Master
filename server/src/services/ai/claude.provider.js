@@ -1,10 +1,3 @@
-/**
- * Claude-backed provider (Anthropic SDK).
- *  - Ticket triage uses Structured Outputs: the response is constrained to a JSON schema and
- *    parsed/validated with Zod, so the app never has to string-parse model output.
- *  - Server-side refusal fallback is enabled so a safety decline is retried on a fallback model.
- *  - Customer text is wrapped in tags and the system prompt treats it as data (prompt-injection hardening).
- */
 import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
@@ -126,7 +119,6 @@ Draft the next reply from agent "${agentName}".`,
   return { reply: text, model: response.model };
 }
 
-/** Maps SDK errors to a short, log-friendly reason (most specific first). */
 export function describeClaudeError(err) {
   if (err instanceof Anthropic.AuthenticationError) return 'invalid ANTHROPIC_API_KEY';
   if (err instanceof Anthropic.RateLimitError) return 'rate limited by Anthropic API';

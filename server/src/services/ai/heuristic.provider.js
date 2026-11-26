@@ -1,7 +1,3 @@
-/**
- * Deterministic, dependency-free "AI" used when no ANTHROPIC_API_KEY is configured
- * or when the Claude call fails. Keyword scoring is intentionally simple and explainable.
- */
 import { PRIORITIES } from '../../utils/constants.js';
 
 const CATEGORY_KEYWORDS = {
@@ -30,7 +26,6 @@ export function analyzeTicketHeuristic({ subject, description, messages = [] }) 
   const raw = `${subject}\n${description}\n${messages.map((m) => m.body).join('\n')}`;
   const text = raw.toLowerCase();
 
-  // Category: highest keyword score wins (subject counted twice - it's the strongest signal)
   const subj = subject.toLowerCase();
   let category = 'general';
   let best = 0;
@@ -42,7 +37,6 @@ export function analyzeTicketHeuristic({ subject, description, messages = [] }) 
     }
   }
 
-  // Sentiment
   const neg = count(text, NEGATIVE);
   const fru = count(text, FRUSTRATED) + (/!{2,}/.test(raw) ? 1 : 0) + ((raw.match(/\b[A-Z]{4,}\b/g) ?? []).length >= 2 ? 1 : 0);
   const pos = count(text, POSITIVE);
@@ -52,23 +46,20 @@ export function analyzeTicketHeuristic({ subject, description, messages = [] }) 
   else if (pos > neg) sentiment = 'positive';
   const sentimentScore = Math.max(-1, Math.min(1, Number(((pos - neg - 2 * fru) / Math.max(3, pos + neg + fru)).toFixed(2))));
 
-  // Priority
   let priority = 'medium';
   if (count(text, URGENT) > 0) priority = 'urgent';
   else if (count(text, HIGH) > 0) priority = 'high';
   else if (count(text, LOW) > 0) priority = 'low';
   if (sentiment === 'frustrated' && priority !== 'urgent') {
-    priority = PRIORITIES[PRIORITIES.indexOf(priority) + 1]; // escalate one level for angry customers
+    priority = PRIORITIES[PRIORITIES.indexOf(priority) + 1];
   }
 
-  // Keywords: most frequent non-stopwords
   const freq = new Map();
   for (const word of text.match(/[a-z][a-z0-9-]{2,}/g) ?? []) {
     if (!STOPWORDS.has(word)) freq.set(word, (freq.get(word) ?? 0) + 1);
   }
   const keywords = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([w]) => w);
 
-  // Summary: first sentence of the description, trimmed
   const firstSentence = description.split(/(?<=[.!?])\s+/)[0].trim();
   const summary = `${subject.trim()}: ${firstSentence.length > 160 ? `${firstSentence.slice(0, 157)}...` : firstSentence}`;
 

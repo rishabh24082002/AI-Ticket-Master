@@ -1,13 +1,11 @@
 import { baseApi, unwrap } from './baseApi';
 import { loggedOut, setCredentials, updateUser } from '../features/auth/authSlice';
 
-/** Stores the session returned by login/register/change-password. */
 const storeSession = async (_arg, { dispatch, queryFulfilled }) => {
   try {
     const { data } = await queryFulfilled;
     dispatch(setCredentials(data));
   } catch {
-    /* error surfaced by the calling component */
   }
 };
 
@@ -30,7 +28,7 @@ export const authApi = baseApi.injectEndpoints({
           await queryFulfilled;
         } finally {
           dispatch(loggedOut());
-          dispatch(baseApi.util.resetApiState()); // drop every cached response of the previous user
+          dispatch(baseApi.util.resetApiState());
         }
       },
     }),

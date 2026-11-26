@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
-/** Accessible modal built on the native <dialog> element (focus trap + Esc handled by the browser). */
 export function Modal({ open, onClose, title, children, footer }) {
   const ref = useRef(null);
   const titleId = useId();

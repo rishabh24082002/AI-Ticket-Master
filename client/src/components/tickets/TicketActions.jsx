@@ -8,7 +8,6 @@ import { Button } from '../ui/Button';
 import { CATEGORIES, PRIORITIES, ROLES, STATUSES } from '../../utils/constants';
 import { errorMessage } from '../../utils/format';
 
-/** Staff controls: status / priority / category / assignment. */
 export function StaffTicketActions({ ticket, user, canManage }) {
   const [updateTicket, { isLoading: updating }] = useUpdateTicketMutation();
   const [assignTicket, { isLoading: assigning }] = useAssignTicketMutation();
@@ -73,7 +72,6 @@ export function StaffTicketActions({ ticket, user, canManage }) {
   );
 }
 
-/** Customer controls: close or reopen their own ticket. */
 export function CustomerTicketActions({ ticket }) {
   const [updateTicket, { isLoading }] = useUpdateTicketMutation();
   const finished = ['resolved', 'closed'].includes(ticket.status);

@@ -19,7 +19,6 @@ export const TICKET_POPULATE = [
   { path: 'history.by', select: 'name role' },
 ];
 
-// Fields returned by the list endpoint - description is truncated client-side, history is omitted.
 const LIST_PROJECTION =
   'ticketNumber subject description category priority priorityWeight status customer assignedTo tags ai.summary ai.sentiment ai.status sla createdAt updatedAt lastActivityAt messageCount resolvedAt';
 
@@ -35,7 +34,6 @@ const SORT_FIELDS = {
 
 const idOf = (ref) => (ref?._id ?? ref)?.toString();
 
-/** Customers never see internal AI analysis (e.g. "frustrated" sentiment) or staff-only metadata. */
 export function serializeTicket(ticket, user) {
   const obj = typeof ticket.toJSON === 'function' ? ticket.toJSON() : { ...ticket };
   if (obj.isOverdue === undefined && obj.sla?.resolutionDue) {
@@ -53,7 +51,6 @@ async function populateAndSerialize(ticket, user) {
   return serializeTicket(ticket, user);
 }
 
-/** Loads a ticket document the user is allowed to see. Invisible tickets yield 404 (no existence leak). */
 export async function loadVisibleTicket(user, id) {
   if (!ObjectId.isValid(id)) throw ApiError.notFound('Ticket not found');
   const ticket = await Ticket.findById(id);
@@ -61,7 +58,6 @@ export async function loadVisibleTicket(user, id) {
   return ticket;
 }
 
-/** Retries an optimistic-concurrency write a few times (used by background jobs racing with users). */
 async function withVersionRetry(fn, attempts = 3) {
   for (let i = 1; ; i += 1) {
     try {
@@ -71,10 +67,6 @@ async function withVersionRetry(fn, attempts = 3) {
     }
   }
 }
-
-/* ------------------------------------------------------------------ */
-/* Create + AI triage                                                  */
-/* ------------------------------------------------------------------ */
 
 export async function createTicket(user, data) {
   const seq = await Counter.next('ticket');
@@ -100,7 +92,6 @@ export async function createTicket(user, data) {
   });
 
   if (config.ai.enabled) {
-    // Respond immediately; AI enrichment arrives over Socket.IO a moment later.
     runInBackground(`triage ${ticket.ticketNumber}`, () =>
       triageTicket(ticket._id, { applyCategory: !data.category, customerPriority: data.priority }),
     );
@@ -108,11 +99,6 @@ export async function createTicket(user, data) {
   return result;
 }
 
-/**
- * Runs AI analysis and applies its suggestions:
- *  - category is applied only if the customer didn't pick one
- *  - priority: if the customer picked one, AI may only escalate it to high/urgent (never downgrade a customer's urgency)
- */
 export async function triageTicket(ticketId, { applyCategory = false, customerPriority } = {}) {
   const ticket = await Ticket.findById(ticketId);
   if (!ticket) return null;
@@ -145,12 +131,10 @@ export async function triageTicket(ticketId, { applyCategory = false, customerPr
       doc.category = analysis.category;
     }
 
-    // A customer's explicit choice is only overridden by a strong signal (high/urgent), and only upwards.
     const shouldApplyPriority = customerPriority
       ? PRIORITY_WEIGHT[analysis.priority] >= PRIORITY_WEIGHT.high &&
         PRIORITY_WEIGHT[analysis.priority] > PRIORITY_WEIGHT[doc.priority]
       : analysis.priority !== doc.priority;
-    // Only touch priority while nobody has started working on the ticket.
     if (shouldApplyPriority && doc.status === TICKET_STATUS.OPEN) {
       doc.history.push({ action: 'priority', from: doc.priority, to: analysis.priority, note: 'AI triage' });
       doc.priority = analysis.priority;
@@ -162,10 +146,6 @@ export async function triageTicket(ticketId, { applyCategory = false, customerPr
   emitTicketEvent('ticket:updated', updated);
   return updated;
 }
-
-/* ------------------------------------------------------------------ */
-/* Read                                                                */
-/* ------------------------------------------------------------------ */
 
 export function buildListFilter(user, q) {
   const and = [];
@@ -197,7 +177,6 @@ export function buildListFilter(user, q) {
   }
 
   if (q.search) {
-    // Ticket numbers are matched exactly; everything else uses the weighted full-text index.
     if (/^tkt-\d+$/i.test(q.search)) and.push({ ticketNumber: q.search.toUpperCase() });
     else if (/^\d+$/.test(q.search)) and.push({ ticketNumber: `TKT-${q.search}` });
     else and.push({ $text: { $search: q.search } });
@@ -210,12 +189,11 @@ export async function listTickets(user, q) {
   const filter = buildListFilter(user, q);
   const dir = q.order === 'asc' ? 1 : -1;
   const sort = { [SORT_FIELDS[q.sortBy]]: dir };
-  if (q.sortBy !== 'createdAt') sort.createdAt = -1; // stable tiebreaker
+  if (q.sortBy !== 'createdAt') sort.createdAt = -1;
   sort._id = dir;
 
   const skip = (q.page - 1) * q.limit;
 
-  // Page + total run in parallel; lean() skips document hydration for faster reads.
   const [items, total] = await Promise.all([
     Ticket.find(filter)
       .select(LIST_PROJECTION)
@@ -253,7 +231,6 @@ export async function getTicket(user, id) {
   return populateAndSerialize(ticket, user);
 }
 
-/** Status counts for the current user's scope (powers the role dashboards). */
 export async function getTicketStats(user) {
   const scope = scopeFilter(user);
   const now = new Date();
@@ -291,10 +268,6 @@ export async function getTicketStats(user) {
     assignedToMe: result.mine?.[0]?.count ?? 0,
   };
 }
-
-/* ------------------------------------------------------------------ */
-/* Update                                                              */
-/* ------------------------------------------------------------------ */
 
 const CUSTOMER_EDITABLE = new Set(['subject', 'description', 'status']);
 
@@ -343,11 +316,6 @@ export async function updateTicket(user, id, data) {
   return result;
 }
 
-/* ------------------------------------------------------------------ */
-/* Assignment                                                          */
-/* ------------------------------------------------------------------ */
-
-/** Picks the active agent with the fewest active tickets (simple, fair load balancing). */
 export async function findLeastLoadedAgent() {
   const agents = await User.find({ role: ROLES.AGENT, isActive: true }).select('_id name').sort({ name: 1 }).lean();
   if (!agents.length) throw ApiError.badRequest('No active agents available for assignment');
@@ -366,7 +334,6 @@ export async function assignTicket(user, id, { agentId, auto }) {
   let targetId;
 
   if (user.role === ROLES.AGENT) {
-    // Agents can claim an unassigned ticket, or release their own.
     if (agentId === null) {
       if (previous !== user.id) throw ApiError.forbidden('You can only release tickets assigned to you');
       targetId = null;
@@ -394,7 +361,6 @@ export async function assignTicket(user, id, { agentId, auto }) {
     ticket.status = TICKET_STATUS.IN_PROGRESS;
   }
   ticket.lastActivityAt = new Date();
-  // optimisticConcurrency => two agents claiming the same ticket at once: the second save gets a 409.
   await ticket.save();
 
   const result = await populateAndSerialize(ticket, user);
@@ -409,10 +375,6 @@ export async function assignTicket(user, id, { agentId, auto }) {
   }
   return result;
 }
-
-/* ------------------------------------------------------------------ */
-/* Rating / delete                                                     */
-/* ------------------------------------------------------------------ */
 
 export async function rateTicket(user, id, { score, comment }) {
   const ticket = await loadVisibleTicket(user, id);
@@ -433,10 +395,6 @@ export async function deleteTicket(user, id) {
   emitTicketEvent('ticket:deleted', { _id: ticket._id, customer: ticket.customer, assignedTo: ticket.assignedTo });
 }
 
-/* ------------------------------------------------------------------ */
-/* AI actions (staff)                                                  */
-/* ------------------------------------------------------------------ */
-
 async function conversationFor(ticketId) {
   const messages = await Message.find({ ticket: ticketId })
     .sort({ createdAt: -1 })
@@ -446,7 +404,6 @@ async function conversationFor(ticketId) {
   return messages.reverse().map((m) => ({ body: m.body, isInternal: m.isInternal, senderRole: m.sender?.role ?? 'unknown' }));
 }
 
-/** Re-runs analysis including the conversation so far. Stores suggestions only - nothing is auto-applied. */
 export async function reanalyzeTicket(user, id) {
   const ticket = await loadVisibleTicket(user, id);
   const messages = await conversationFor(ticket._id);

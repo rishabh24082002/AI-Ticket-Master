@@ -5,12 +5,6 @@ import notificationsReducer from '../features/notifications/notificationsSlice';
 import presenceReducer from '../features/presence/presenceSlice';
 import { baseApi } from '../services/baseApi';
 
-/**
- * State management strategy:
- *  - Server state (tickets, users, analytics) -> RTK Query cache (dedup, caching, tag invalidation)
- *  - Client/session state (auth, notifications, socket presence) -> small Redux slices
- *  - Ephemeral UI state (form inputs, open modals) -> component state
- */
 const rootReducer = combineReducers({
   auth: authReducer,
   notifications: notificationsReducer,
@@ -24,7 +18,7 @@ export function makeStore(preloadedState) {
     preloadedState,
     middleware: (getDefault) => getDefault().concat(baseApi.middleware),
   });
-  setupListeners(store.dispatch); // refetchOnFocus / refetchOnReconnect support
+  setupListeners(store.dispatch);
   return store;
 }
 

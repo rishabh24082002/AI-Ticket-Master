@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 
-/** Atomic sequence generator (used for human-friendly ticket numbers like TKT-1001). */
 const counterSchema = new mongoose.Schema({
   _id: { type: String, required: true },
   seq: { type: Number, default: 1000 },

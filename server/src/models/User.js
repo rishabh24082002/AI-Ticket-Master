@@ -15,15 +15,10 @@ const userSchema = new mongoose.Schema(
       trim: true,
       maxlength: 254,
     },
-    // `select: false` - the hash is never returned by queries unless explicitly requested.
     password: { type: String, required: true, minlength: 8, select: false },
     role: { type: String, enum: ROLE_VALUES, default: ROLES.CUSTOMER, index: true },
     isActive: { type: Boolean, default: true },
     lastLoginAt: Date,
-    /**
-     * Incremented on logout / password change / deactivation.
-     * Refresh tokens embed the version they were issued with, so bumping it revokes them all.
-     */
     tokenVersion: { type: Number, default: 0, select: false },
   },
   {

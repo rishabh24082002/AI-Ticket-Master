@@ -22,7 +22,6 @@ export default function RegisterPage() {
       await registerUser(values).unwrap();
       toast.success('Account created - welcome!');
     } catch {
-      /* rendered below */
     }
   };
 

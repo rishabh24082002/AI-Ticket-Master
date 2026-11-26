@@ -17,7 +17,6 @@ export default function TicketsPage() {
   const role = useSelector(selectRole);
   const isStaff = role !== ROLES.CUSTOMER;
   const { params, update, reset, activeFilterCount } = useTicketQueryParams();
-  // RTK Query caches each unique param set; returning to a previous filter is instant.
   const { data, isLoading, isFetching, error, refetch } = useGetTicketsQuery(params);
 
   const title = role === ROLES.CUSTOMER ? 'My tickets' : role === ROLES.AGENT ? 'Ticket queue' : 'All tickets';

@@ -81,13 +81,11 @@ describe('Socket.IO real-time layer', () => {
     const customerSeen = [];
     cs.on('message:new', ({ message }) => customerSeen.push(message.body));
 
-    // internal note -> agent room only
     const noteForAgent = waitFor(as, 'message:new');
     const ackNote = await emit(as, 'message:send', { ticketId: t._id, body: 'internal: check logs', isInternal: true });
     expect(ackNote.ok).toBe(true);
     expect((await noteForAgent).message.body).toBe('internal: check logs');
 
-    // public reply -> both, plus a notification to the customer
     const replyForCustomer = waitFor(cs, 'message:new');
     const notification = waitFor(cs, 'notification');
     await emit(as, 'message:send', { ticketId: t._id, body: 'Hi! Looking into it.' });

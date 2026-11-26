@@ -1,6 +1,5 @@
 import { Component } from 'react';
 
-/** Last line of defence: a render crash shows a recovery screen instead of a blank page. */
 export class ErrorBoundary extends Component {
   state = { error: null };
 

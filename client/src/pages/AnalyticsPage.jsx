@@ -52,11 +52,6 @@ function AnalyticsSkeleton() {
   );
 }
 
-/**
- * Admin REPORTS: how support performed over a period (trends, SLA %, CSAT, agent performance).
- * The day-to-day "what needs action now" view is the admin Dashboard (AdminDashboard.jsx).
- * Still refreshes in real time via the `analytics:invalidate` socket event.
- */
 export default function AnalyticsPage() {
   const [days, setDays] = useState(30);
   const { data, isLoading, isFetching, error, refetch } = useGetOverviewQuery(days);
@@ -80,7 +75,6 @@ export default function AnalyticsPage() {
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {/* Period metrics only - the "right now" numbers (active, unassigned, overdue) live on the Dashboard. */}
             <StatCard label={`Created (${days}d)`} value={k.createdInRange} hint={`${k.totalTickets} tickets all-time`} icon={Inbox} tone="blue" />
             <StatCard label={`Resolved (${days}d)`} value={k.resolvedInRange} hint="Tickets closed out in this period" icon={CheckCircle2} tone="green" />
             <StatCard

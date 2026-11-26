@@ -36,7 +36,6 @@ export async function listUsers(q) {
   };
 }
 
-/** Active agents/admins with their current open workload - used by the assignment dropdown. */
 export async function listAssignableAgents() {
   const agents = await User.find({ role: { $in: [ROLES.AGENT, ROLES.ADMIN] }, isActive: true })
     .select('name email role')
@@ -72,11 +71,9 @@ export async function updateUser(actor, id, data) {
 
   const roleChanged = data.role && data.role !== user.role;
   Object.assign(user, data);
-  // Role change or deactivation revokes existing sessions so new permissions apply immediately.
   if (roleChanged || data.isActive === false) user.tokenVersion += 1;
   await user.save();
 
-  // A deactivated/demoted agent's open tickets go back to the queue.
   if ((data.isActive === false || (roleChanged && user.role === ROLES.CUSTOMER))) {
     await Ticket.updateMany({ assignedTo: user._id, status: { $in: ACTIVE_STATUSES } }, { $set: { assignedTo: null } });
   }

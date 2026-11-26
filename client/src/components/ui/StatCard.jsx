@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import { Link } from 'react-router';
 
-/** KPI tile: label, headline value, optional hint. Clickable when `to` is set. */
 export function StatCard({ label, value, hint, icon: Icon, tone = 'slate', to }) {
   const tones = {
     slate: 'bg-slate-100 text-slate-600',

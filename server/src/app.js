@@ -18,7 +18,6 @@ const CLIENT_DIST = path.resolve(here, '../../client/dist');
 
 export const corsOptions = {
   origin(origin, cb) {
-    // Allow same-origin / non-browser clients (no Origin header) and whitelisted front-ends.
     if (!origin || config.clientUrls.includes(origin)) return cb(null, true);
     return cb(null, false);
   },
@@ -28,7 +27,7 @@ export const corsOptions = {
 export function createApp() {
   const app = express();
 
-  app.set('trust proxy', 1); // correct client IPs behind Render/Railway/Nginx (rate limiting)
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
   app.use(
@@ -38,7 +37,7 @@ export function createApp() {
           'default-src': ["'self'"],
           'connect-src': ["'self'", ...config.clientUrls, 'ws:', 'wss:'],
           'img-src': ["'self'", 'data:'],
-          'style-src': ["'self'", "'unsafe-inline'"], // chart libraries set inline style attributes
+          'style-src': ["'self'", "'unsafe-inline'"],
         },
       },
     }),
@@ -53,7 +52,6 @@ export function createApp() {
   app.use('/api', apiLimiter, apiRoutes);
   app.use('/api', notFound);
 
-  // Single-origin deployment: Express also serves the built React app.
   if (config.serveClient && fs.existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST, { maxAge: '1d', index: false }));
     app.get('/{*splat}', (_req, res) => res.sendFile(path.join(CLIENT_DIST, 'index.html')));

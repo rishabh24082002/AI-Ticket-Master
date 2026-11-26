@@ -16,7 +16,6 @@ const joinSchema = z.object({ ticketId: objectId });
 const sendSchema = createMessageSchema.extend({ ticketId: objectId });
 const typingSchema = z.object({ ticketId: objectId, isTyping: z.boolean() });
 
-/** userId -> number of open sockets (a user can have several tabs). */
 const online = new Map();
 
 const toAckError = (err) => ({
@@ -25,7 +24,6 @@ const toAckError = (err) => ({
   status: err instanceof ApiError ? err.statusCode : 500,
 });
 
-/** Wraps an event handler with payload validation + uniform acknowledgement. */
 const handler = (schema, fn) => async (payload, ack) => {
   const reply = typeof ack === 'function' ? ack : () => {};
   const parsed = schema.safeParse(payload ?? {});
@@ -45,7 +43,6 @@ function onlineStaffIds() {
 export function initSocket(httpServer, corsOptions) {
   const io = new Server(httpServer, { cors: corsOptions, pingInterval: 25_000, pingTimeout: 20_000 });
 
-  // Authenticate the handshake with the same JWT access token as the REST API.
   io.use(async (socket, next) => {
     try {
       const token = socket.handshake.auth?.token;
@@ -72,7 +69,7 @@ export function initSocket(httpServer, corsOptions) {
     socket.on(
       'ticket:join',
       handler(joinSchema, async ({ ticketId }) => {
-        await loadVisibleTicket(user, ticketId); // throws 404 if the user may not see it
+        await loadVisibleTicket(user, ticketId);
         socket.join(rooms.ticket(ticketId));
         if (isStaff(user)) socket.join(rooms.ticketStaff(ticketId));
         return {};
@@ -88,7 +85,6 @@ export function initSocket(httpServer, corsOptions) {
       }),
     );
 
-    // Same service as POST /tickets/:id/messages - identical validation & permissions.
     socket.on(
       'message:send',
       handler(sendSchema, async ({ ticketId, ...body }) => ({ message: await createMessage(user, ticketId, body) })),
@@ -97,7 +93,6 @@ export function initSocket(httpServer, corsOptions) {
     socket.on(
       'typing',
       handler(typingSchema, async ({ ticketId, isTyping }) => {
-        // Only relay for rooms the socket actually joined (i.e. access was already verified).
         if (socket.rooms.has(rooms.ticket(ticketId))) {
           socket.to(rooms.ticket(ticketId)).emit('typing', { ticketId, user: { id: user.id, name: user.name }, isTyping });
         }

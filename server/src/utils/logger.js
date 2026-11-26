@@ -1,4 +1,3 @@
-/* Minimal levelled logger. Silent during tests to keep output readable. */
 const silent = process.env.NODE_ENV === 'test';
 const stamp = () => new Date().toISOString();
 

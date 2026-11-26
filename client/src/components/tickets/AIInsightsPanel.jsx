@@ -7,7 +7,6 @@ import { PriorityBadge, SentimentBadge, CategoryBadge } from '../ui/Badge';
 import { Spinner } from '../ui/Spinner';
 import { errorMessage, timeAgo } from '../../utils/format';
 
-/** Sentiment score as a meter from -1 (very negative) to +1 (very positive). */
 function SentimentMeter({ score }) {
   if (score == null) return null;
   const pct = ((score + 1) / 2) * 100;

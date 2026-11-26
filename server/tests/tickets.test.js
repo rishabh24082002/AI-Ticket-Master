@@ -114,7 +114,6 @@ describe('listing: RBAC scope, search, filters, sorting, pagination', () => {
   it('rejects invalid query parameters', async () => {
     const res = await api().get('/api/tickets?status=banana&limit=1000').set(auth(admin.token));
     expect(res.status).toBe(400);
-    // array items report their index, e.g. "status.0"
     expect(res.body.details.map((d) => d.field.split('.')[0])).toEqual(expect.arrayContaining(['status', 'limit']));
   });
 
@@ -153,7 +152,6 @@ describe('updates, assignment and priority management', () => {
 
     const upd = await api().patch(`/api/tickets/${t._id}`).set(auth(agent)).send({ priority: 'urgent' });
     expect(upd.body.data.ticket.priority).toBe('urgent');
-    // SLA is recalculated from the new priority
     expect(new Date(upd.body.data.ticket.sla.resolutionDue) - new Date(upd.body.data.ticket.createdAt)).toBe(8 * 3600_000);
   });
 
@@ -163,7 +161,6 @@ describe('updates, assignment and priority management', () => {
     const { token: b } = await createUser('agent');
     const t = await createTicket(customer);
     await api().post(`/api/tickets/${t._id}/assign`).set(auth(a)).send({});
-    // b can no longer even see it (it left the unassigned queue)
     expect((await api().post(`/api/tickets/${t._id}/assign`).set(auth(b)).send({})).status).toBe(404);
   });
 
@@ -231,14 +228,13 @@ describe('conversation', () => {
     expect(after.status).toBe('waiting_on_customer');
     expect(after.firstResponseAt).toBeDefined();
     expect(after.messageCount).toBe(2);
-    expect(after.assignedTo).not.toBeNull(); // replying claimed the unassigned ticket
+    expect(after.assignedTo).not.toBeNull();
 
     const customerView = await api().get(`/api/tickets/${t._id}/messages`).set(auth(customer));
     expect(customerView.body.data.messages.map((m) => m.body)).toEqual(['We are on it!']);
     const staffView = await api().get(`/api/tickets/${t._id}/messages`).set(auth(agent));
     expect(staffView.body.data.messages).toHaveLength(2);
 
-    // customer answers -> back to the agent
     await api().post(`/api/tickets/${t._id}/messages`).set(auth(customer)).send({ body: 'Thanks, here are details' });
     expect((await Ticket.findById(t._id)).status).toBe('in_progress');
   });
@@ -296,8 +292,6 @@ describe('rating & AI assistance', () => {
 });
 
 describe('dashboard counters match the list their card links to', () => {
-  // Each dashboard card shows a number from /tickets/stats and links to /tickets?<filters>.
-  // If these ever disagree, users click "4 active" and land on an empty list.
   const ACTIVE = 'open,in_progress,waiting_on_customer';
   const total = async (token, query) => (await api().get(`/api/tickets?${query}`).set(auth(token))).body.data.pagination.total;
 
@@ -309,11 +303,10 @@ describe('dashboard counters match the list their card links to', () => {
     const tickets = [];
     for (let i = 0; i < 6; i += 1) tickets.push(await createTicket(customer.token, { priority: ['low', 'high', 'urgent'][i % 3] }));
     await drain();
-    // Spread tickets across every status & assignment state.
     await Ticket.updateOne({ _id: tickets[0]._id }, { status: 'in_progress', assignedTo: agent.user._id });
     await Ticket.updateOne({ _id: tickets[1]._id }, { status: 'waiting_on_customer', assignedTo: agent.user._id });
     await Ticket.updateOne({ _id: tickets[2]._id }, { status: 'resolved', assignedTo: agent.user._id });
-    await Ticket.updateOne({ _id: tickets[3]._id }, { status: 'closed' }); // closed while unassigned
+    await Ticket.updateOne({ _id: tickets[3]._id }, { status: 'closed' });
 
     const stats = async (token) => (await api().get('/api/tickets/stats').set(auth(token))).body.data;
 

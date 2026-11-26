@@ -8,7 +8,6 @@ import { emitMessage, emitTicketEvent, notifyUsers } from '../socket/emitter.js'
 
 const idOf = (ref) => (ref?._id ?? ref)?.toString();
 
-/** Cursor-paginated conversation (newest page first, returned oldest -> newest). */
 export async function listMessages(user, ticketId, { before, limit }) {
   const ticket = await loadVisibleTicket(user, ticketId);
   const filter = { ticket: ticket._id };
@@ -17,7 +16,7 @@ export async function listMessages(user, ticketId, { before, limit }) {
 
   const docs = await Message.find(filter)
     .sort({ createdAt: -1 })
-    .limit(limit + 1) // fetch one extra to know whether an older page exists
+    .limit(limit + 1)
     .populate('sender', 'name role')
     .lean();
 
@@ -25,13 +24,6 @@ export async function listMessages(user, ticketId, { before, limit }) {
   return { messages: docs.slice(0, limit).reverse(), hasMore };
 }
 
-/**
- * Creates a message and applies the conversation side-effects atomically:
- *  - staff public reply   -> records first response time, moves ticket to "waiting on customer"
- *  - customer reply       -> moves a waiting/resolved ticket back into the agent's court
- *  - agent replying on an unassigned ticket claims it
- * Used by both the REST endpoint and the Socket.IO `message:send` handler.
- */
 export async function createMessage(user, ticketId, { body, isInternal = false, aiAssisted = false }) {
   const ticket = await loadVisibleTicket(user, ticketId);
   const staff = isStaff(user);
@@ -52,7 +44,6 @@ export async function createMessage(user, ticketId, { body, isInternal = false, 
     aiAssisted: staff ? aiAssisted : false,
   });
 
-  // Ticket side-effects use atomic conditional updates so they never clash with concurrent edits.
   const now = new Date();
   const ops = [Ticket.updateOne({ _id: ticket._id }, { $inc: { messageCount: 1 }, $set: { lastActivityAt: now } })];
 

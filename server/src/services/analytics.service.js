@@ -11,7 +11,6 @@ const toMap = (arr, keys) => {
   return out;
 };
 
-/** Generates every UTC day in the window so charts don't have gaps on quiet days. */
 function dayRange(since, days) {
   const out = [];
   const start = Date.UTC(since.getUTCFullYear(), since.getUTCMonth(), since.getUTCDate());
@@ -24,11 +23,6 @@ const perDay = (field, match) => [
   { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: `$${field}` } }, count: { $sum: 1 } } },
 ];
 
-/**
- * Admin dashboard metrics for the last `days` days.
- * Instead of one giant $facet over the whole collection, several small aggregations run
- * in parallel - each starts with a $match that can use an index (createdAt, resolvedAt, status...).
- */
 export async function getOverview({ days }) {
   const now = new Date();
   const since = new Date(now.getTime() - days * 24 * HOUR);

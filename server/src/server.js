@@ -25,7 +25,6 @@ async function start() {
     logger.info(`AI provider: ${ai.provider}${ai.model ? ` (${ai.model})` : ''}`);
   });
 
-  // Graceful shutdown: stop accepting connections, let in-flight AI jobs finish, close DB.
   const shutdown = async (signal) => {
     logger.info(`${signal} received, shutting down...`);
     io.close();

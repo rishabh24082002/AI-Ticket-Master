@@ -9,7 +9,6 @@ import { ROLES } from '../utils/constants.js';
 const router = Router();
 router.use(authenticate);
 
-// Agents need the assignable list too (to see who's available), so this is staff-wide.
 router.get('/agents', authorize(ROLES.ADMIN, ROLES.AGENT), ctrl.agents);
 
 router.use(authorize(ROLES.ADMIN));

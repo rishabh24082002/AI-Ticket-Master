@@ -8,7 +8,6 @@ const UNITS = [
   ['minute', 60],
 ];
 
-/** "3 hours ago", "in 2 days" */
 export function timeAgo(date) {
   if (!date) return '-';
   const seconds = Math.round((new Date(date).getTime() - Date.now()) / 1000);
@@ -39,7 +38,6 @@ export const initials = (name = '') =>
     .map((p) => p[0].toUpperCase())
     .join('');
 
-/** Pulls a readable message out of an RTK Query error. */
 export function errorMessage(err, fallback = 'Something went wrong') {
   if (!err) return fallback;
   if (err.data?.details?.length) return err.data.details.map((d) => d.message).join(', ');

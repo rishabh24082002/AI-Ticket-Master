@@ -6,7 +6,6 @@ const base =
 const ok = 'border-slate-300 focus:border-brand-500 focus:ring-brand-500/20';
 const bad = 'border-red-400 focus:border-red-500 focus:ring-red-500/20';
 
-/** Label + control + error/hint wiring with proper aria attributes. */
 function FieldShell({ id, label, error, hint, children, className }) {
   return (
     <div className={className}>

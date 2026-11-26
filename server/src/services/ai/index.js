@@ -3,11 +3,6 @@ import { logger } from '../../utils/logger.js';
 import { analyzeTicketClaude, describeClaudeError, suggestReplyClaude } from './claude.provider.js';
 import { analyzeTicketHeuristic, suggestReplyHeuristic } from './heuristic.provider.js';
 
-/**
- * Provider facade. Callers never care which engine answered:
- * Claude is used when configured; any failure (network, rate limit, refusal, schema mismatch)
- * transparently degrades to the heuristic engine so support work is never blocked by the AI.
- */
 export const isClaudeEnabled = () => Boolean(config.ai.enabled && config.ai.apiKey && !config.isTest);
 
 export function aiStatus() {

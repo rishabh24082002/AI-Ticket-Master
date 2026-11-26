@@ -1,10 +1,3 @@
-/**
- * Demo data generator.
- *   npm run seed            -> wipes the database and seeds fresh demo data
- *   seedIfEmpty()           -> used on boot with USE_IN_MEMORY_DB / SEED_ON_START
- *
- * Uses a seeded PRNG so every run produces the same dataset.
- */
 import { pathToFileURL } from 'node:url';
 import mongoose from 'mongoose';
 import { User } from '../models/User.js';
@@ -103,7 +96,6 @@ export async function seed({ ticketCount = 72 } = {}) {
     const ageHours = (now - createdAt.getTime()) / HOUR;
     const analysis = analyzeTicketHeuristic({ subject, description });
 
-    // Older tickets are more likely to be finished.
     const r = rand();
     let status;
     if (ageHours > 24 * 7) status = r < 0.55 ? 'closed' : r < 0.85 ? 'resolved' : r < 0.93 ? 'waiting_on_customer' : 'in_progress';
@@ -147,10 +139,9 @@ export async function seed({ ticketCount = 72 } = {}) {
     });
     if (assignee) ticket.history.push({ action: 'assigned', from: null, to: assignee._id, by: staff[0]._id, at: createdAt });
     if (status !== 'open') ticket.history.push({ action: 'status', from: 'open', to: status, by: assignee?._id, at: ticket.updatedAt });
-    await ticket.validate(); // runs hooks: priorityWeight + SLA deadlines from createdAt
+    await ticket.validate();
     tickets.push(ticket);
 
-    // Conversation
     let t = createdAt.getTime();
     if (ticket.firstResponseAt) {
       const turns = 1 + Math.floor(rand() * 4);
@@ -199,7 +190,6 @@ export async function seedIfEmpty() {
   return seed();
 }
 
-// Run directly: `npm run seed`
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { connectDB, disconnectDB } = await import('../config/db.js');
   try {

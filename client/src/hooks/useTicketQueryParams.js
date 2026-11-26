@@ -5,10 +5,6 @@ const DEFAULTS = { page: 1, limit: 10, sortBy: 'createdAt', order: 'desc' };
 const KEYS = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue', 'from', 'sortBy', 'order', 'page', 'limit'];
 const FILTER_KEYS = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue', 'from'];
 
-/**
- * Ticket list state lives in the URL (?status=open&sortBy=priority...) so views are
- * shareable, bookmarkable and survive refresh / back-button navigation.
- */
 export function useTicketQueryParams() {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -21,7 +17,6 @@ export function useTicketQueryParams() {
     return p;
   }, [searchParams]);
 
-  /** Patch params; any change other than page resets to page 1. */
   const update = useCallback(
     (patch) => {
       setSearchParams(

@@ -24,7 +24,6 @@ export function Badge({ tone = 'gray', icon: Icon, className, children }) {
 const STATUS_TONE = { open: 'blue', in_progress: 'violet', waiting_on_customer: 'amber', resolved: 'green', closed: 'gray' };
 export const StatusBadge = ({ status }) => <Badge tone={STATUS_TONE[status]}>{LABELS.status[status] ?? status}</Badge>;
 
-// Priority always pairs color with an icon + text, so it never relies on color alone.
 const PRIORITY = {
   low: { tone: 'gray', icon: ArrowDown },
   medium: { tone: 'blue', icon: Minus },

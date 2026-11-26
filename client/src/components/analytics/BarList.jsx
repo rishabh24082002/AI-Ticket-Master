@@ -1,4 +1,3 @@
-/** Horizontal bars with the count and percentage printed on each row; hover shows a tooltip. */
 export function BarList({ data, ranked = false, emptyLabel = 'No data in this period' }) {
   const rows = ranked ? [...data].sort((a, b) => b.value - a.value) : data;
   const total = rows.reduce((n, r) => n + r.value, 0);

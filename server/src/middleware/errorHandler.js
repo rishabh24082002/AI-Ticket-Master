@@ -7,11 +7,6 @@ export function notFound(req, _res, next) {
   next(ApiError.notFound(`Route not found: ${req.method} ${req.originalUrl}`));
 }
 
-/**
- * Translates every error into a consistent JSON envelope:
- *   { success: false, message, details?, stack? (dev only) }
- * Known library errors (Mongoose, JSON parse, duplicate keys) are mapped to proper 4xx codes.
- */
 // eslint-disable-next-line no-unused-vars
 export function errorHandler(err, req, res, _next) {
   let error = err;

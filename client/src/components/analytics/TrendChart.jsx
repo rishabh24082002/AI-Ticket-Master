@@ -23,7 +23,6 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
-/** Tickets created vs resolved per day, with a tooltip and a "view as table" option. */
 export function TrendChart({ data }) {
   const [asTable, setAsTable] = useState(false);
   const tickEvery = Math.max(1, Math.ceil(data.length / 8));

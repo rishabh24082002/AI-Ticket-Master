@@ -3,11 +3,6 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { verifyAccessToken } from '../services/token.service.js';
 
-/**
- * Resolves the user from a Bearer access token.
- * The user is re-loaded from the DB so deactivated accounts and role changes take effect immediately,
- * instead of waiting for the token to expire.
- */
 export async function authenticate(req, _res, next) {
   const header = req.headers.authorization ?? '';
   const [scheme, token] = header.split(' ');
@@ -28,7 +23,6 @@ export async function authenticate(req, _res, next) {
   next();
 }
 
-/** Role-based access control: `authorize('admin', 'agent')`. Must run after `authenticate`. */
 export const authorize =
   (...roles) =>
   (req, _res, next) => {

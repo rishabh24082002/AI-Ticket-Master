@@ -14,7 +14,6 @@ export const authState = (role) =>
     ? { auth: { user: users[role], accessToken: 'token', status: 'authenticated' } }
     : { auth: { user: null, accessToken: null, status: 'unauthenticated' } };
 
-/** Renders UI with a real Redux store and an in-memory router. */
 export function renderWithProviders(ui, { route = '/', preloadedState, path = '*', extraRoutes = null } = {}) {
   const store = makeStore(preloadedState);
   const result = render(

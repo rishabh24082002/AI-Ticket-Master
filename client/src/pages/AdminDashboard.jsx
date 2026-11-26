@@ -16,7 +16,6 @@ import { EmptyState, ErrorState, Skeleton } from '../components/ui/Feedback';
 import { errorMessage, timeAgo } from '../utils/format';
 import { ACTIVE_PARAM as ACTIVE } from '../utils/constants';
 
-/** Start of today (local time) - for the "new today" counter. */
 const startOfToday = () => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -33,7 +32,6 @@ function ListSkeleton() {
   );
 }
 
-/** Compact ticket rows with an optional per-row action (e.g. auto-assign). */
 function AttentionList({ title, subtitle, icon: Icon, iconClass, query, viewAllTo, emptyTitle, renderMeta, action }) {
   const { data, isLoading, error, refetch } = useGetTicketsQuery(query);
 
@@ -99,7 +97,6 @@ function AutoAssignButton({ ticket }) {
   );
 }
 
-/** Who is online right now and how much active work each agent carries. */
 function TeamCard() {
   const { data: agents = [], isLoading } = useGetAgentsQuery();
   const online = useSelector(selectOnlineStaff);
@@ -148,10 +145,6 @@ function TeamCard() {
   );
 }
 
-/**
- * Admin home = OPERATIONS view ("what needs action right now?"), live via Socket.IO.
- * Historical reporting (trends, SLA %, CSAT, agent performance over 7/30/90 days) lives on /analytics.
- */
 export default function AdminDashboard() {
   const user = useSelector(selectUser);
   const { data: s } = useGetTicketStatsQuery();

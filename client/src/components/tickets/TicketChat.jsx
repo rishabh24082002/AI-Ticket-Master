@@ -71,7 +71,6 @@ export function TicketChat({ ticket, currentUser, isStaff, canReply }) {
   const messages = [...older.messages, ...(data?.messages ?? [])];
   const hasMore = older.hasMore ?? data?.hasMore;
 
-  // Auto-scroll to the newest message.
   const latestId = data?.messages?.at(-1)?._id;
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
@@ -90,7 +89,6 @@ export function TicketChat({ ticket, currentUser, isStaff, canReply }) {
     typingTimer.current = setTimeout(() => setTyping(false), 1500);
   };
 
-  /** Real-time path via Socket.IO (with server ack); falls back to REST if the socket is down. */
   const send = async () => {
     const text = body.trim();
     if (!text || sending) return;

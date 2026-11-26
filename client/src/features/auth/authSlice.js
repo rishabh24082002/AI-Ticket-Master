@@ -1,14 +1,9 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-/**
- * The access token lives ONLY in memory (Redux) - never localStorage - so an XSS bug can't
- * steal a long-lived credential. On page load the app restores the session through the
- * httpOnly refresh cookie (see `useBootstrapSession`).
- */
 const initialState = {
   user: null,
   accessToken: null,
-  status: 'checking', // checking | authenticated | unauthenticated
+  status: 'checking',
 };
 
 const authSlice = createSlice({

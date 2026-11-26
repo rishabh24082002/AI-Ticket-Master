@@ -10,7 +10,6 @@ const tags = z
 export const createTicketSchema = z.object({
   subject: z.string().trim().min(5, 'Subject must be at least 5 characters').max(200),
   description: z.string().trim().min(10, 'Please describe the issue in at least 10 characters').max(5000),
-  // Optional - when omitted the AI triage picks them.
   category: z.enum(CATEGORIES).optional(),
   priority: z.enum(PRIORITIES).optional(),
   tags: tags.optional(),
@@ -28,7 +27,6 @@ export const updateTicketSchema = z
   .refine((d) => Object.keys(d).length > 0, { message: 'Provide at least one field to update' });
 
 export const assignTicketSchema = z.object({
-  // agentId omitted / null + auto=true -> least-loaded agent is picked automatically
   agentId: objectId.nullable().optional(),
   auto: z.boolean().optional(),
 });
@@ -65,6 +63,6 @@ export const createMessageSchema = z.object({
 });
 
 export const listMessagesQuery = z.object({
-  before: z.coerce.date().optional(), // cursor pagination: messages older than this timestamp
+  before: z.coerce.date().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });

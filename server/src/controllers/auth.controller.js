@@ -2,7 +2,6 @@ import * as authService from '../services/auth.service.js';
 import { REFRESH_COOKIE, refreshCookieOptions } from '../services/token.service.js';
 import { ok } from '../utils/respond.js';
 
-/** Sets the httpOnly refresh cookie and returns only the access token in the body. */
 const sendSession = (res, { user, accessToken, refreshToken }, status = 200, message) => {
   res.cookie(REFRESH_COOKIE, refreshToken, refreshCookieOptions());
   return ok(res, { user, accessToken }, { status, message });
