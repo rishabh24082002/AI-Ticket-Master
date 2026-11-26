@@ -64,7 +64,7 @@ describe('Pagination', () => {
 });
 
 describe('BarList', () => {
-  it('prints every value and share so color is never the only cue', () => {
+  it('shows the count and percentage for each bar, largest first', () => {
     render(
       <BarList
         ranked
