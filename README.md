@@ -6,8 +6,8 @@ real-time chat with AI-drafted replies, and admins run the operation from a live
 
 | | |
 |---|---|
-| **Live app** | _https://YOUR-APP.onrender.com_ (see [Deployment](#deployment)) |
-| **API base** | _https://YOUR-APP.onrender.com/api_ |
+| **Live app (Vercel)** | _https://YOUR-APP.vercel.app_ (see [Deployment](#deployment)) |
+| **API (Render)** | _https://YOUR-RENDER-APP.onrender.com/api_ |
 | **Postman** | [`postman/SupportIQ.postman_collection.json`](postman/SupportIQ.postman_collection.json) |
 | **Demo logins** | `admin@supportiq.dev / Admin@123` · `priya@supportiq.dev / Agent@123` · `john@example.com / Customer@123` |
 
@@ -194,6 +194,7 @@ Server (`server/.env`, see [`.env.example`](server/.env.example)) — validated 
 | `JWT_ACCESS_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN` | | `15m` / `7d` | Token lifetimes |
 | `CLIENT_URL` | | `http://localhost:5173` | Comma-separated allowed browser origins (CORS) |
 | `SERVE_CLIENT` | | `false` | Serve `client/dist` from Express (single-origin deploy) |
+| `TRUST_PROXY` | | `1` | Number of proxies in front of the API (`2` behind Vercel rewrite + Render), for correct client IPs in rate limiting |
 | `COOKIE_SAMESITE` / `COOKIE_SECURE` | | `lax` / prod→`true` | Use `none` + `true` if the frontend is on a different domain |
 | `ANTHROPIC_API_KEY` | | – | Enables Claude; otherwise the heuristic engine is used |
 | `AI_MODEL` | | `claude-opus-5-5` | Claude model id |
@@ -201,7 +202,7 @@ Server (`server/.env`, see [`.env.example`](server/.env.example)) — validated 
 | `USE_IN_MEMORY_DB` / `SEED_ON_START` | | `false` | Ephemeral DB / seed when empty |
 | `RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_MAX` | | `500` / `20` | Requests per 15 min (general / login+register) |
 
-Client (`client/.env`, only when the API is on another origin): `VITE_API_URL`, `VITE_SOCKET_URL`.
+Client (`client/.env` / Vercel env): `VITE_SOCKET_URL` = the Render URL when the frontend is on Vercel. Leave `VITE_API_URL` empty — `/api` is proxied by `client/vercel.json`.
 
 ---
 
@@ -427,22 +428,41 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs API tests, clie
 
 ## Deployment
 
-The production setup is a **single Render web service**: Express serves the API, Socket.IO and the built React app from one origin
-(no CORS, refresh cookie stays `SameSite=Lax`, WebSockets just work), with **MongoDB Atlas** as the database.
+**Frontend on Vercel, backend (API + Socket.IO) on Render, database on MongoDB Atlas.**
 
-1. **MongoDB Atlas** — create a free M0 cluster → *Database Access*: add a user → *Network Access*: allow `0.0.0.0/0` (Render has no fixed IPs on the free plan) → copy the `mongodb+srv://…` connection string and add a database name, e.g. `/supportiq`.
+```
+Browser ──► https://<app>.vercel.app            React build (static)
+   │            └── /api/*  ── Vercel rewrite ──► https://<api>.onrender.com/api/*   REST (same-origin for the browser)
+   └── WebSocket ─────────────────────────────► https://<api>.onrender.com          Socket.IO (JWT in handshake)
+```
+
+Why REST goes through a Vercel rewrite: the refresh token is an `httpOnly` cookie. If the browser called `onrender.com`
+directly from `vercel.app`, that cookie would be a third-party cookie, which Safari (and increasingly other browsers) block,
+logging users out on every reload. Through the rewrite the browser only ever talks to the Vercel domain, so the cookie stays
+first-party with `SameSite=Lax`. Vercel rewrites don't proxy WebSockets, so Socket.IO connects to Render directly — it
+authenticates with the access token in the handshake, not a cookie, so cross-origin is fine (CORS allows `CLIENT_URL`).
+
+1. **MongoDB Atlas** — create a free cluster → *Database Access*: add a user → *Network Access*: allow `0.0.0.0/0`
+   (Render has no fixed IPs on the free plan) → copy the connection string and add the database name, e.g. `/supportiq`.
 2. **GitHub** — push this repository.
-3. **Render** — *New → Blueprint* → pick the repo. `render.yaml` defines the service; fill in:
+3. **Render (backend)** — *New → Blueprint* → pick the repo ([`render.yaml`](render.yaml) deploys `server/`). Fill in:
    - `MONGODB_URI` – the Atlas string
-   - `CLIENT_URL` – the service URL, e.g. `https://supportiq.onrender.com`
+   - `CLIENT_URL` – your Vercel URL (you can set it after step 4; e.g. `https://supportiq.vercel.app`)
    - `ANTHROPIC_API_KEY` – optional
-   JWT secrets are generated automatically. `SEED_ON_START=true` loads demo data on the first boot (only when the DB is empty).
-4. Open the URL and log in with a demo account. Point the Postman production environment's `baseUrl` at `https://<your-app>.onrender.com/api`.
+   JWT secrets are generated automatically; `SEED_ON_START=true` loads demo data on the first boot (only when the DB is empty).
+   Note the service URL, e.g. `https://supportiq-api.onrender.com`, and check `…/api/health`.
+4. **Vercel (frontend)** — put the Render URL into [`client/vercel.json`](client/vercel.json) (replace `YOUR-RENDER-APP`),
+   commit and push. Then *Add New → Project* → import the repo → **Root Directory: `client`** (Vite is detected automatically).
+   Environment variable: `VITE_SOCKET_URL=https://<api>.onrender.com`. Deploy.
+5. Back on Render, set `CLIENT_URL` to the Vercel URL (if you hadn't) → the service redeploys.
+6. Open the Vercel URL and log in with a demo account. Point the Postman production environment's `baseUrl` at
+   `https://<api>.onrender.com/api`.
 
-> Free Render instances sleep after inactivity; the first request can take ~30–60 s.
+> Free Render instances sleep after ~15 minutes of inactivity and take ~30–60 s to wake up. Open `…/api/health` once
+> before a demo.
 
-**Alternative (split hosting, e.g. Vercel + Render):** build the client with `VITE_API_URL=https://api-host/api` and `VITE_SOCKET_URL=https://api-host`;
-on the API set `CLIENT_URL=https://your-frontend`, `COOKIE_SAMESITE=none`, `COOKIE_SECURE=true`, `SERVE_CLIENT=false`.
+**Single-service alternative:** Express can also serve the built client itself (`SERVE_CLIENT=true`, build with
+`npm run build` from the repo root, start with `npm start`) — one Render service, no Vercel needed.
 
 **Docker:** `docker build -t supportiq . && docker run -p 5000:5000 -e MONGODB_URI=… -e JWT_ACCESS_SECRET=… -e JWT_REFRESH_SECRET=… supportiq`
 

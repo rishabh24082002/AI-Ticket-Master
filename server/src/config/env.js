@@ -18,6 +18,7 @@ const schema = z.object({
 
   CLIENT_URL: z.string().default('http://localhost:5173'),
   SERVE_CLIENT: bool.default(false),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(1),
   COOKIE_SECURE: bool.optional(),
   COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
 
@@ -71,6 +72,7 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   serveClient: env.SERVE_CLIENT,
+  trustProxy: env.TRUST_PROXY,
   ai: {
     enabled: env.AI_ENABLED,
     apiKey: env.ANTHROPIC_API_KEY,
