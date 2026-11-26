@@ -7,7 +7,7 @@ real-time chat with AI-drafted replies, and admins run the operation from a live
 | | |
 |---|---|
 | **Live app (Vercel)** | _https://YOUR-APP.vercel.app_ (see [Deployment](#deployment)) |
-| **API (Render)** | _https://YOUR-RENDER-APP.onrender.com/api_ |
+| **API (Render)** | _https://supportiq-api-2ddf.onrender.com/api_ |
 | **Postman** | [`postman/SupportIQ.postman_collection.json`](postman/SupportIQ.postman_collection.json) |
 | **Demo logins** | `admin@supportiq.dev / Admin@123` · `priya@supportiq.dev / Agent@123` · `john@example.com / Customer@123` |
 

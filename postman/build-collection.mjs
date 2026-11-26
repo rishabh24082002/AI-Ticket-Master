@@ -337,6 +337,6 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   path.join(here, 'SupportIQ.production.postman_environment.json'),
-  `${JSON.stringify(env('Production', 'https://YOUR-RENDER-APP.onrender.com/api'), null, 2)}\n`,
+  `${JSON.stringify(env('Production', 'https://supportiq-api-2ddf.onrender.com/api'), null, 2)}\n`,
 );
 console.log('Postman collection + environments written to', here);
