@@ -6,7 +6,7 @@ services:
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
       interval: 10s
       retries: 5
 
@@ -17,12 +17,12 @@ services:
       mongo:
         condition: service_healthy
     ports:
-      - "5000:5000"
+      - '5000:5000'
     environment:
       MONGODB_URI: mongodb://mongo:27017/supportiq
-      SEED_ON_START: "true"
+      SEED_ON_START: 'true'
       CLIENT_URL: http://localhost:5000
-      COOKIE_SECURE: "false" # plain http on localhost
+      COOKIE_SECURE: 'false' # plain http on localhost
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local-dev-access-secret-change-me-0123456789}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-local-dev-refresh-secret-change-me-0123456789}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

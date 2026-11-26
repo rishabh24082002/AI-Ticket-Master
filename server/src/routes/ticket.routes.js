@@ -30,7 +30,12 @@ router.get('/:id', validate({ params: idParam }), ctrl.getOne);
 router.patch('/:id', validate({ params: idParam, body: updateTicketSchema }), ctrl.update);
 router.delete('/:id', authorize(ADMIN), validate({ params: idParam }), ctrl.remove);
 router.post('/:id/assign', staff, validate({ params: idParam, body: assignTicketSchema }), ctrl.assign);
-router.post('/:id/rating', authorize(CUSTOMER), validate({ params: idParam, body: rateTicketSchema }), ctrl.rate);
+router.post(
+  '/:id/rating',
+  authorize(CUSTOMER),
+  validate({ params: idParam, body: rateTicketSchema }),
+  ctrl.rate,
+);
 
 router.get('/:id/messages', validate({ params: idParam, query: listMessagesQuery }), ctrl.listMessages);
 router.post('/:id/messages', validate({ params: idParam, body: createMessageSchema }), ctrl.createMessage);

@@ -179,6 +179,7 @@ docker compose up --build     # → http://localhost:5000 (MongoDB + app, seeded
 | `npm run build` / `npm start` | Production build (client) and start (API serving the client) |
 | `npm run seed` | Reset demo data |
 | `npm run postman` | Regenerate the Postman collection |
+| `npm run format` / `npm run format:check` | Format the codebase with Prettier / verify formatting |
 
 ---
 

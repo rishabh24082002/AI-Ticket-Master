@@ -4,12 +4,18 @@ import { authenticate } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { authLimiter } from '../middleware/rateLimit.js';
 import { ApiError } from '../utils/ApiError.js';
-import { changePasswordSchema, loginSchema, registerSchema, updateProfileSchema } from '../validators/auth.schema.js';
+import {
+  changePasswordSchema,
+  loginSchema,
+  registerSchema,
+  updateProfileSchema,
+} from '../validators/auth.schema.js';
 
 const router = Router();
 
 const requireXhrHeader = (req, _res, next) => {
-  if (req.get('x-requested-with') !== 'XMLHttpRequest') throw ApiError.forbidden('Missing X-Requested-With header');
+  if (req.get('x-requested-with') !== 'XMLHttpRequest')
+    throw ApiError.forbidden('Missing X-Requested-With header');
   next();
 };
 

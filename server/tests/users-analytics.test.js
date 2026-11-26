@@ -69,18 +69,31 @@ describe('GET /api/analytics/overview', () => {
     const { token: admin } = await createUser('admin');
     const agent = await createUser('agent');
     const customer = await createUser('customer');
-    const t1 = await createTicket(customer.token, { subject: 'Refund for duplicate charge', description: 'I was charged twice on my card.' });
+    const t1 = await createTicket(customer.token, {
+      subject: 'Refund for duplicate charge',
+      description: 'I was charged twice on my card.',
+    });
     await createTicket(customer.token);
     await drain();
     await api().post(`/api/tickets/${t1._id}/assign`).set(auth(agent.token)).send({});
-    await api().post(`/api/tickets/${t1._id}/messages`).set(auth(agent.token)).send({ body: 'Refund issued.' });
+    await api()
+      .post(`/api/tickets/${t1._id}/messages`)
+      .set(auth(agent.token))
+      .send({ body: 'Refund issued.' });
     await api().patch(`/api/tickets/${t1._id}`).set(auth(agent.token)).send({ status: 'resolved' });
     await api().post(`/api/tickets/${t1._id}/rating`).set(auth(customer.token)).send({ score: 4 });
 
     const res = await api().get('/api/analytics/overview?days=7').set(auth(admin));
     expect(res.status).toBe(200);
     const d = res.body.data;
-    expect(d.kpis).toMatchObject({ totalTickets: 2, activeTickets: 1, resolvedInRange: 1, csat: 4, ratingsCount: 1, resolutionSlaRate: 100 });
+    expect(d.kpis).toMatchObject({
+      totalTickets: 2,
+      activeTickets: 1,
+      resolvedInRange: 1,
+      csat: 4,
+      ratingsCount: 1,
+      resolutionSlaRate: 100,
+    });
     expect(d.kpis.avgFirstResponseHours).not.toBeNull();
     expect(d.byCategory.billing).toBe(1);
     expect(d.trend).toHaveLength(8);

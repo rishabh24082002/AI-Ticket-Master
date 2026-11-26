@@ -4,7 +4,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import toast from 'react-hot-toast';
 import { Search, Trash2, UserPlus } from 'lucide-react';
-import { useCreateUserMutation, useDeleteUserMutation, useGetUsersQuery, useUpdateUserMutation } from '../services/usersApi';
+import {
+  useCreateUserMutation,
+  useDeleteUserMutation,
+  useGetUsersQuery,
+  useUpdateUserMutation,
+} from '../services/usersApi';
 import { selectUser } from '../features/auth/authSlice';
 import { selectOnlineStaff } from '../features/presence/presenceSlice';
 import { useDebounce } from '../hooks/useDebounce';
@@ -34,7 +39,10 @@ function CreateUserModal({ open, onClose }) {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(userSchema), defaultValues: { name: '', email: '', password: '', role: 'agent' } });
+  } = useForm({
+    resolver: zodResolver(userSchema),
+    defaultValues: { name: '', email: '', password: '', role: 'agent' },
+  });
 
   const close = () => {
     reset();
@@ -70,7 +78,14 @@ function CreateUserModal({ open, onClose }) {
       <form id="create-user" onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input label="Full name" error={errors.name?.message} {...register('name')} />
         <Input label="Email" type="email" error={errors.email?.message} {...register('email')} />
-        <Input label="Temporary password" type="password" autoComplete="new-password" error={errors.password?.message} hint="Share it securely; the user can change it from their profile." {...register('password')} />
+        <Input
+          label="Temporary password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          hint="Share it securely; the user can change it from their profile."
+          {...register('password')}
+        />
         <Select label="Role" options={ROLE_OPTIONS} error={errors.role?.message} {...register('role')} />
       </form>
     </Modal>
@@ -88,7 +103,13 @@ export default function UsersPage() {
   const debounced = useDebounce(search);
   const [createOpen, setCreateOpen] = useState(false);
 
-  const { data, isLoading, isFetching, error, refetch } = useGetUsersQuery({ page, limit, role, isActive: status, search: debounced });
+  const { data, isLoading, isFetching, error, refetch } = useGetUsersQuery({
+    page,
+    limit,
+    role,
+    isActive: status,
+    search: debounced,
+  });
   const [updateUser] = useUpdateUserMutation();
   const [deleteUser] = useDeleteUserMutation();
 
@@ -108,7 +129,15 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="Manage admins, agents and customers" actions={<Button icon={UserPlus} onClick={() => setCreateOpen(true)}>Add user</Button>} />
+      <PageHeader
+        title="Users"
+        description="Manage admins, agents and customers"
+        actions={
+          <Button icon={UserPlus} onClick={() => setCreateOpen(true)}>
+            Add user
+          </Button>
+        }
+      />
       <Card className="overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row">
           <div className="relative flex-1">
@@ -125,7 +154,14 @@ export default function UsersPage() {
               className="h-10 w-full rounded-lg border border-slate-300 pr-3 pl-9 text-sm focus:border-brand-500 focus:outline-none"
             />
           </div>
-          <Select options={ROLE_OPTIONS} placeholder="All roles" value={role} onChange={filterChange(setRole)} aria-label="Filter by role" className="sm:w-40" />
+          <Select
+            options={ROLE_OPTIONS}
+            placeholder="All roles"
+            value={role}
+            onChange={filterChange(setRole)}
+            aria-label="Filter by role"
+            className="sm:w-40"
+          />
           <Select
             options={[
               { value: 'true', label: 'Active' },
@@ -151,11 +187,21 @@ export default function UsersPage() {
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-medium tracking-wide text-slate-500 uppercase">
                   <tr>
-                    <th scope="col" className="px-4 py-3">User</th>
-                    <th scope="col" className="px-4 py-3">Role</th>
-                    <th scope="col" className="px-4 py-3">Status</th>
-                    <th scope="col" className="hidden px-4 py-3 md:table-cell">Last login</th>
-                    <th scope="col" className="px-4 py-3 text-right">Actions</th>
+                    <th scope="col" className="px-4 py-3">
+                      User
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Role
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Status
+                    </th>
+                    <th scope="col" className="hidden px-4 py-3 md:table-cell">
+                      Last login
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -165,10 +211,14 @@ export default function UsersPage() {
                       <tr key={u._id}>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <Avatar name={u.name} online={u.role !== 'customer' ? online.includes(u._id) : undefined} />
+                            <Avatar
+                              name={u.name}
+                              online={u.role !== 'customer' ? online.includes(u._id) : undefined}
+                            />
                             <div className="min-w-0">
                               <p className="truncate font-medium text-slate-900">
-                                {u.name} {self && <span className="text-xs font-normal text-slate-500">(you)</span>}
+                                {u.name}{' '}
+                                {self && <span className="text-xs font-normal text-slate-500">(you)</span>}
                               </p>
                               <p className="truncate text-xs text-slate-500">{u.email}</p>
                             </div>
@@ -179,7 +229,9 @@ export default function UsersPage() {
                             value={u.role}
                             disabled={self}
                             aria-label={`Role of ${u.name}`}
-                            onChange={(e) => act(updateUser({ id: u._id, role: e.target.value }), 'Role updated')}
+                            onChange={(e) =>
+                              act(updateUser({ id: u._id, role: e.target.value }), 'Role updated')
+                            }
                             className="h-8 rounded-md border border-slate-300 bg-white px-2 text-sm disabled:bg-slate-100"
                           >
                             {ROLE_OPTIONS.map((r) => (
@@ -189,15 +241,28 @@ export default function UsersPage() {
                             ))}
                           </select>
                         </td>
-                        <td className="px-4 py-3">{u.isActive ? <Badge tone="green">Active</Badge> : <Badge tone="gray">Deactivated</Badge>}</td>
-                        <td className="hidden px-4 py-3 text-slate-500 md:table-cell">{u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'Never'}</td>
+                        <td className="px-4 py-3">
+                          {u.isActive ? (
+                            <Badge tone="green">Active</Badge>
+                          ) : (
+                            <Badge tone="gray">Deactivated</Badge>
+                          )}
+                        </td>
+                        <td className="hidden px-4 py-3 text-slate-500 md:table-cell">
+                          {u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'Never'}
+                        </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-1">
                             <Button
                               variant="secondary"
                               size="sm"
                               disabled={self}
-                              onClick={() => act(updateUser({ id: u._id, isActive: !u.isActive }), u.isActive ? 'User deactivated' : 'User reactivated')}
+                              onClick={() =>
+                                act(
+                                  updateUser({ id: u._id, isActive: !u.isActive }),
+                                  u.isActive ? 'User deactivated' : 'User reactivated',
+                                )
+                              }
                             >
                               {u.isActive ? 'Deactivate' : 'Activate'}
                             </Button>
@@ -207,7 +272,10 @@ export default function UsersPage() {
                               disabled={self}
                               aria-label={`Delete ${u.name}`}
                               className="text-red-600 hover:bg-red-50"
-                              onClick={() => window.confirm(`Delete ${u.name}? This cannot be undone.`) && act(deleteUser(u._id), 'User deleted')}
+                              onClick={() =>
+                                window.confirm(`Delete ${u.name}? This cannot be undone.`) &&
+                                act(deleteUser(u._id), 'User deleted')
+                              }
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>

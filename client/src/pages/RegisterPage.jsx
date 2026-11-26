@@ -15,14 +15,16 @@ export default function RegisterPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(registerSchema), defaultValues: { name: '', email: '', password: '', confirmPassword: '' } });
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
+  });
 
   const onSubmit = async ({ confirmPassword: _c, ...values }) => {
     try {
       await registerUser(values).unwrap();
       toast.success('Account created - welcome!');
-    } catch {
-    }
+    } catch {}
   };
 
   return (
@@ -34,7 +36,13 @@ export default function RegisterPage() {
           </div>
         )}
         <Input label="Full name" autoComplete="name" error={errors.name?.message} {...register('name')} />
-        <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
         <Input
           label="Password"
           type="password"
@@ -43,7 +51,13 @@ export default function RegisterPage() {
           error={errors.password?.message}
           {...register('password')}
         />
-        <Input label="Confirm password" type="password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
+        <Input
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
         <Button type="submit" className="w-full" size="lg" loading={isLoading}>
           Create account
         </Button>

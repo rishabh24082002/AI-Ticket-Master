@@ -9,13 +9,24 @@ const ORDER = [
 
 export function SentimentBar({ data }) {
   const total = ORDER.reduce((n, o) => n + (data[o.key] ?? 0), 0);
-  if (!total) return <p className="py-6 text-center text-sm text-slate-500">No analyzed tickets in this period</p>;
+  if (!total)
+    return <p className="py-6 text-center text-sm text-slate-500">No analyzed tickets in this period</p>;
 
   return (
     <div>
-      <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded" role="img" aria-label="Sentiment distribution">
+      <div
+        className="flex h-3 w-full gap-[2px] overflow-hidden rounded"
+        role="img"
+        aria-label="Sentiment distribution"
+      >
         {ORDER.map(({ key, color }) =>
-          data[key] ? <div key={key} style={{ flexGrow: data[key], background: color }} title={`${LABELS.sentiment[key]}: ${data[key]}`} /> : null,
+          data[key] ? (
+            <div
+              key={key}
+              style={{ flexGrow: data[key], background: color }}
+              title={`${LABELS.sentiment[key]}: ${data[key]}`}
+            />
+          ) : null,
         )}
       </div>
       <ul className="mt-4 space-y-2">
@@ -27,7 +38,9 @@ export function SentimentBar({ data }) {
             </span>
             <span className="tabular font-medium text-slate-900">
               {data[key] ?? 0}
-              <span className="ml-1.5 text-xs font-normal text-ink-secondary">{Math.round(((data[key] ?? 0) / total) * 100)}%</span>
+              <span className="ml-1.5 text-xs font-normal text-ink-secondary">
+                {Math.round(((data[key] ?? 0) / total) * 100)}%
+              </span>
             </span>
           </li>
         ))}

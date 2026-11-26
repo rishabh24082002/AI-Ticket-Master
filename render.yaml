@@ -11,13 +11,13 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: "22"
+        value: '22'
       - key: NODE_ENV
         value: production
       - key: SERVE_CLIENT
-        value: "true"
+        value: 'true'
       - key: SEED_ON_START # seeds demo data only when the database is empty
-        value: "true"
+        value: 'true'
       - key: MONGODB_URI # MongoDB Atlas connection string
         sync: false
       - key: CLIENT_URL # your Render URL, e.g. https://supportiq.onrender.com

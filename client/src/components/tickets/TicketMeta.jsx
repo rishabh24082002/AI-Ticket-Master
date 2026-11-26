@@ -15,7 +15,13 @@ function SlaRow({ label, due, doneAt }) {
   return (
     <div className="flex items-center justify-between gap-2 text-sm">
       <dt className="text-slate-500">{label}</dt>
-      <dd className={clsx('font-medium', late ? 'text-red-600' : doneAt ? 'text-emerald-700' : 'text-slate-800')} title={formatDateTime(due)}>
+      <dd
+        className={clsx(
+          'font-medium',
+          late ? 'text-red-600' : doneAt ? 'text-emerald-700' : 'text-slate-800',
+        )}
+        title={formatDateTime(due)}
+      >
         {late ? '⚠ ' : doneAt ? '✓ ' : ''}
         {state}
       </dd>
@@ -26,7 +32,10 @@ function SlaRow({ label, due, doneAt }) {
 export function SlaCard({ ticket }) {
   return (
     <Card>
-      <CardHeader title="SLA" subtitle={`Targets for ${LABELS.priority[ticket.priority].toLowerCase()} priority`} />
+      <CardHeader
+        title="SLA"
+        subtitle={`Targets for ${LABELS.priority[ticket.priority].toLowerCase()} priority`}
+      />
       <CardBody>
         <dl className="space-y-2">
           <SlaRow label="First response" due={ticket.sla?.firstResponseDue} doneAt={ticket.firstResponseAt} />
@@ -40,8 +49,10 @@ export function SlaCard({ ticket }) {
 const ACTION_TEXT = {
   created: () => 'created the ticket',
   status: (h) => `changed status from ${LABELS.status[h.from] ?? h.from} to ${LABELS.status[h.to] ?? h.to}`,
-  priority: (h) => `changed priority from ${LABELS.priority[h.from] ?? h.from} to ${LABELS.priority[h.to] ?? h.to}`,
-  category: (h) => `changed category from ${LABELS.category[h.from] ?? h.from} to ${LABELS.category[h.to] ?? h.to}`,
+  priority: (h) =>
+    `changed priority from ${LABELS.priority[h.from] ?? h.from} to ${LABELS.priority[h.to] ?? h.to}`,
+  category: (h) =>
+    `changed category from ${LABELS.category[h.from] ?? h.from} to ${LABELS.category[h.to] ?? h.to}`,
   assigned: (h) => (h.to ? 'assigned the ticket' : 'unassigned the ticket'),
   rated: (h) => `rated the support ${h.to}/5`,
 };
@@ -55,9 +66,16 @@ export function HistoryCard({ ticket }) {
         <ol className="relative space-y-4 border-l border-slate-200 pl-4">
           {items.map((h, i) => (
             <li key={i} className="text-sm">
-              <span className={clsx('absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white', h.note === 'AI triage' ? 'bg-violet-500' : 'bg-slate-300')} />
+              <span
+                className={clsx(
+                  'absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white',
+                  h.note === 'AI triage' ? 'bg-violet-500' : 'bg-slate-300',
+                )}
+              />
               <p className="text-slate-700">
-                <span className="font-medium text-slate-900">{h.note === 'AI triage' ? 'AI triage' : (h.by?.name ?? 'System')}</span>{' '}
+                <span className="font-medium text-slate-900">
+                  {h.note === 'AI triage' ? 'AI triage' : (h.by?.name ?? 'System')}
+                </span>{' '}
                 {(ACTION_TEXT[h.action] ?? (() => h.action))(h)}
                 {h.note && h.note !== 'AI triage' && <span className="text-slate-500"> ({h.note})</span>}
               </p>
@@ -83,9 +101,15 @@ export function RatingCard({ ticket, canRate }) {
       <Card>
         <CardBody>
           <p className="text-sm text-slate-500">Customer rating</p>
-          <p className="mt-1 flex items-center gap-1 text-amber-500" aria-label={`${ticket.rating.score} out of 5 stars`}>
+          <p
+            className="mt-1 flex items-center gap-1 text-amber-500"
+            aria-label={`${ticket.rating.score} out of 5 stars`}
+          >
             {Array.from({ length: 5 }, (_, i) => (
-              <Star key={i} className={clsx('h-5 w-5', i < ticket.rating.score ? 'fill-current' : 'text-slate-300')} />
+              <Star
+                key={i}
+                className={clsx('h-5 w-5', i < ticket.rating.score ? 'fill-current' : 'text-slate-300')}
+              />
             ))}
           </p>
           {ticket.rating.comment && <p className="mt-2 text-sm text-slate-700">“{ticket.rating.comment}”</p>}

@@ -7,6 +7,12 @@ import { ROLES } from '../utils/constants.js';
 
 const router = Router();
 
-router.get('/overview', authenticate, authorize(ROLES.ADMIN), validate({ query: analyticsQuery }), ctrl.overview);
+router.get(
+  '/overview',
+  authenticate,
+  authorize(ROLES.ADMIN),
+  validate({ query: analyticsQuery }),
+  ctrl.overview,
+);
 
 export default router;

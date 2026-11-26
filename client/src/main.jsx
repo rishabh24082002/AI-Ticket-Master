@@ -16,7 +16,10 @@ createRoot(document.getElementById('root')).render(
         <BrowserRouter>
           <SocketProvider>
             <App />
-            <Toaster position="top-right" toastOptions={{ duration: 4000, style: { fontSize: '14px', whiteSpace: 'pre-line' } }} />
+            <Toaster
+              position="top-right"
+              toastOptions={{ duration: 4000, style: { fontSize: '14px', whiteSpace: 'pre-line' } }}
+            />
           </SocketProvider>
         </BrowserRouter>
       </Provider>

@@ -45,16 +45,28 @@ export async function createMessage(user, ticketId, { body, isInternal = false, 
   });
 
   const now = new Date();
-  const ops = [Ticket.updateOne({ _id: ticket._id }, { $inc: { messageCount: 1 }, $set: { lastActivityAt: now } })];
+  const ops = [
+    Ticket.updateOne({ _id: ticket._id }, { $inc: { messageCount: 1 }, $set: { lastActivityAt: now } }),
+  ];
 
   if (staff && !isInternal) {
-    ops.push(Ticket.updateOne({ _id: ticket._id, firstResponseAt: null }, { $set: { firstResponseAt: now } }));
+    ops.push(
+      Ticket.updateOne({ _id: ticket._id, firstResponseAt: null }, { $set: { firstResponseAt: now } }),
+    );
     ops.push(
       Ticket.updateOne(
         { _id: ticket._id, status: { $in: [TICKET_STATUS.OPEN, TICKET_STATUS.IN_PROGRESS] } },
         {
           $set: { status: TICKET_STATUS.WAITING_ON_CUSTOMER },
-          $push: { history: { action: 'status', from: ticket.status, to: TICKET_STATUS.WAITING_ON_CUSTOMER, by: user.id, at: now } },
+          $push: {
+            history: {
+              action: 'status',
+              from: ticket.status,
+              to: TICKET_STATUS.WAITING_ON_CUSTOMER,
+              by: user.id,
+              at: now,
+            },
+          },
         },
       ),
     );
@@ -63,7 +75,19 @@ export async function createMessage(user, ticketId, { body, isInternal = false, 
     ops.push(
       Ticket.updateOne(
         { _id: ticket._id, assignedTo: null },
-        { $set: { assignedTo: user.id }, $push: { history: { action: 'assigned', from: null, to: user.id, by: user.id, at: now, note: 'claimed by reply' } } },
+        {
+          $set: { assignedTo: user.id },
+          $push: {
+            history: {
+              action: 'assigned',
+              from: null,
+              to: user.id,
+              by: user.id,
+              at: now,
+              note: 'claimed by reply',
+            },
+          },
+        },
       ),
     );
   }

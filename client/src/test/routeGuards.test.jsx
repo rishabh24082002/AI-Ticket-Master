@@ -37,10 +37,12 @@ describe('ProtectedRoute', () => {
   });
 
   it('renders the protected content for an allowed role', () => {
-    renderWithProviders(
-      <ProtectedRoute roles={['admin']} />,
-      { route: '/secret', path: '/secret', preloadedState: authState('admin'), extraRoutes: routes },
-    );
+    renderWithProviders(<ProtectedRoute roles={['admin']} />, {
+      route: '/secret',
+      path: '/secret',
+      preloadedState: authState('admin'),
+      extraRoutes: routes,
+    });
     expect(screen.queryByText('Login page')).not.toBeInTheDocument();
     expect(screen.queryByText('Home')).not.toBeInTheDocument();
   });

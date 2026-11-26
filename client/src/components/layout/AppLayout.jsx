@@ -2,7 +2,18 @@ import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useSelector } from 'react-redux';
 import clsx from 'clsx';
-import { BarChart3, Headset, LayoutDashboard, LogOut, Menu, PlusCircle, Ticket, UserCircle, Users, X } from 'lucide-react';
+import {
+  BarChart3,
+  Headset,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PlusCircle,
+  Ticket,
+  UserCircle,
+  Users,
+  X,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { selectUser } from '../../features/auth/authSlice';
 import { selectConnected } from '../../features/presence/presenceSlice';
@@ -40,7 +51,9 @@ function Sidebar({ user, onNavigate }) {
               className={({ isActive }) =>
                 clsx(
                   'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                  isActive
+                    ? 'bg-brand-50 text-brand-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
                 )
               }
             >
@@ -65,7 +78,9 @@ export function AppLayout() {
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    await logout().unwrap().catch(() => {});
+    await logout()
+      .unwrap()
+      .catch(() => {});
     toast.success('Signed out');
     navigate('/login');
   };
@@ -95,12 +110,20 @@ export function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
-          <button type="button" className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu">
+          <button
+            type="button"
+            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+          >
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex-1" />
           <span
-            className={clsx('hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex', connected ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500')}
+            className={clsx(
+              'hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex',
+              connected ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500',
+            )}
             title={connected ? 'Real-time updates active' : 'Reconnecting to real-time updates'}
           >
             <span className={clsx('h-2 w-2 rounded-full', connected ? 'bg-emerald-500' : 'bg-slate-400')} />
@@ -113,7 +136,13 @@ export function AppLayout() {
               <p className="font-medium text-slate-900">{user.name}</p>
               <p className="text-xs text-slate-500">{user.email}</p>
             </div>
-            <button type="button" onClick={handleLogout} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="Sign out" title="Sign out">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              aria-label="Sign out"
+              title="Sign out"
+            >
               <LogOut className="h-4.5 w-4.5" />
             </button>
           </div>

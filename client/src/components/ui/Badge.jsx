@@ -14,15 +14,29 @@ const TONES = {
 
 export function Badge({ tone = 'gray', icon: Icon, className, children }) {
   return (
-    <span className={clsx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap', TONES[tone], className)}>
+    <span
+      className={clsx(
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap',
+        TONES[tone],
+        className,
+      )}
+    >
       {Icon && <Icon className="h-3 w-3" aria-hidden />}
       {children}
     </span>
   );
 }
 
-const STATUS_TONE = { open: 'blue', in_progress: 'violet', waiting_on_customer: 'amber', resolved: 'green', closed: 'gray' };
-export const StatusBadge = ({ status }) => <Badge tone={STATUS_TONE[status]}>{LABELS.status[status] ?? status}</Badge>;
+const STATUS_TONE = {
+  open: 'blue',
+  in_progress: 'violet',
+  waiting_on_customer: 'amber',
+  resolved: 'green',
+  closed: 'gray',
+};
+export const StatusBadge = ({ status }) => (
+  <Badge tone={STATUS_TONE[status]}>{LABELS.status[status] ?? status}</Badge>
+);
 
 const PRIORITY = {
   low: { tone: 'gray', icon: ArrowDown },
@@ -51,4 +65,6 @@ export const OverdueBadge = () => (
   </Badge>
 );
 
-export const CategoryBadge = ({ category }) => <Badge tone="gray">{LABELS.category[category] ?? category}</Badge>;
+export const CategoryBadge = ({ category }) => (
+  <Badge tone="gray">{LABELS.category[category] ?? category}</Badge>
+);

@@ -26,12 +26,19 @@ export function Modal({ open, onClose, title, children, footer }) {
             <h2 id={titleId} className="text-base font-semibold">
               {title}
             </h2>
-            <button type="button" onClick={onClose} className="rounded-md p-1 text-slate-500 hover:bg-slate-100" aria-label="Close dialog">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+              aria-label="Close dialog"
+            >
               <X className="h-5 w-5" />
             </button>
           </div>
           <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">{footer}</div>}
+          {footer && (
+            <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">{footer}</div>
+          )}
         </div>
       )}
     </dialog>

@@ -41,12 +41,18 @@ export function SocketProvider({ children }) {
     };
 
     const onTicketEvent = ({ ticket }) =>
-      invalidate({ type: 'Ticket', id: 'LIST' }, { type: 'Ticket', id: ticket._id ?? ticket.id }, 'Stats', 'Agents');
+      invalidate(
+        { type: 'Ticket', id: 'LIST' },
+        { type: 'Ticket', id: ticket._id ?? ticket.id },
+        'Stats',
+        'Agents',
+      );
 
     s.on('connect', () => {
       setSocket(s);
       dispatch(connectionChanged(true));
-      if (role === 'admin') s.emit('presence:get', (res) => res?.ok && dispatch(onlineStaffChanged(res.onlineStaff)));
+      if (role === 'admin')
+        s.emit('presence:get', (res) => res?.ok && dispatch(onlineStaffChanged(res.onlineStaff)));
     });
     s.on('disconnect', () => dispatch(connectionChanged(false)));
     s.on('connect_error', async (err) => {

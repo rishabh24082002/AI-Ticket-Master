@@ -9,7 +9,11 @@ export const TICKET_STATUS = Object.freeze({
   CLOSED: 'closed',
 });
 export const STATUS_VALUES = Object.values(TICKET_STATUS);
-export const ACTIVE_STATUSES = [TICKET_STATUS.OPEN, TICKET_STATUS.IN_PROGRESS, TICKET_STATUS.WAITING_ON_CUSTOMER];
+export const ACTIVE_STATUSES = [
+  TICKET_STATUS.OPEN,
+  TICKET_STATUS.IN_PROGRESS,
+  TICKET_STATUS.WAITING_ON_CUSTOMER,
+];
 
 export const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 export const PRIORITY_WEIGHT = { low: 1, medium: 2, high: 3, urgent: 4 };

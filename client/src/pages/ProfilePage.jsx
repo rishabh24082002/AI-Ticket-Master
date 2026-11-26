@@ -18,7 +18,10 @@ export default function ProfilePage() {
   const [changePassword, { isLoading: changing }] = useChangePasswordMutation();
 
   const profileForm = useForm({ resolver: zodResolver(profileSchema), defaultValues: { name: user.name } });
-  const pwForm = useForm({ resolver: zodResolver(passwordSchema), defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' } });
+  const pwForm = useForm({
+    resolver: zodResolver(passwordSchema),
+    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+  });
 
   const saveProfile = async (values) => {
     try {
@@ -51,7 +54,9 @@ export default function ProfilePage() {
               <p className="text-sm text-slate-500">
                 {user.email} · <span className="capitalize">{user.role}</span>
               </p>
-              {user.createdAt && <p className="text-xs text-slate-400">Member since {formatDateTime(user.createdAt)}</p>}
+              {user.createdAt && (
+                <p className="text-xs text-slate-400">Member since {formatDateTime(user.createdAt)}</p>
+              )}
             </div>
           </CardBody>
         </Card>
@@ -60,8 +65,18 @@ export default function ProfilePage() {
           <CardHeader title="Personal information" />
           <CardBody>
             <form onSubmit={profileForm.handleSubmit(saveProfile)} className="space-y-4" noValidate>
-              <Input label="Full name" error={profileForm.formState.errors.name?.message} {...profileForm.register('name')} />
-              <Input label="Email" value={user.email} disabled hint="Contact an administrator to change your email." readOnly />
+              <Input
+                label="Full name"
+                error={profileForm.formState.errors.name?.message}
+                {...profileForm.register('name')}
+              />
+              <Input
+                label="Email"
+                value={user.email}
+                disabled
+                hint="Contact an administrator to change your email."
+                readOnly
+              />
               <div className="flex justify-end">
                 <Button type="submit" loading={saving}>
                   Save changes
@@ -72,13 +87,34 @@ export default function ProfilePage() {
         </Card>
 
         <Card>
-          <CardHeader title="Change password" subtitle="Changing your password signs you out on other devices." />
+          <CardHeader
+            title="Change password"
+            subtitle="Changing your password signs you out on other devices."
+          />
           <CardBody>
             <form onSubmit={pwForm.handleSubmit(savePassword)} className="space-y-4" noValidate>
-              <Input label="Current password" type="password" autoComplete="current-password" error={pwForm.formState.errors.currentPassword?.message} {...pwForm.register('currentPassword')} />
+              <Input
+                label="Current password"
+                type="password"
+                autoComplete="current-password"
+                error={pwForm.formState.errors.currentPassword?.message}
+                {...pwForm.register('currentPassword')}
+              />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="New password" type="password" autoComplete="new-password" error={pwForm.formState.errors.newPassword?.message} {...pwForm.register('newPassword')} />
-                <Input label="Confirm new password" type="password" autoComplete="new-password" error={pwForm.formState.errors.confirmPassword?.message} {...pwForm.register('confirmPassword')} />
+                <Input
+                  label="New password"
+                  type="password"
+                  autoComplete="new-password"
+                  error={pwForm.formState.errors.newPassword?.message}
+                  {...pwForm.register('newPassword')}
+                />
+                <Input
+                  label="Confirm new password"
+                  type="password"
+                  autoComplete="new-password"
+                  error={pwForm.formState.errors.confirmPassword?.message}
+                  {...pwForm.register('confirmPassword')}
+                />
               </div>
               <div className="flex justify-end">
                 <Button type="submit" loading={changing}>

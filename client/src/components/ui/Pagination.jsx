@@ -9,7 +9,10 @@ export function Pagination({ pagination, onPageChange, onLimitChange, limits = [
   const to = Math.min(page * limit, total);
 
   return (
-    <nav className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Pagination">
+    <nav
+      className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+      aria-label="Pagination"
+    >
       <div className="flex items-center gap-3 text-sm text-slate-600">
         <span className="tabular">
           {from}-{to} of {total}
@@ -32,7 +35,13 @@ export function Pagination({ pagination, onPageChange, onLimitChange, limits = [
         )}
       </div>
       <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" disabled={page <= 1} onClick={() => onPageChange(page - 1)} aria-label="Previous page">
+        <Button
+          variant="ghost"
+          size="icon"
+          disabled={page <= 1}
+          onClick={() => onPageChange(page - 1)}
+          aria-label="Previous page"
+        >
           <ChevronLeft className="h-4 w-4" />
         </Button>
         {pageList(page, totalPages).map((p, i) =>
@@ -52,7 +61,13 @@ export function Pagination({ pagination, onPageChange, onLimitChange, limits = [
             </button>
           ),
         )}
-        <Button variant="ghost" size="icon" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} aria-label="Next page">
+        <Button
+          variant="ghost"
+          size="icon"
+          disabled={page >= totalPages}
+          onClick={() => onPageChange(page + 1)}
+          aria-label="Next page"
+        >
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>

@@ -44,11 +44,16 @@ function assertNotRefused(response) {
 
 const formatConversation = (messages) =>
   messages
-    .map((m) => `<message from="${m.senderRole}"${m.isInternal ? ' internal="true"' : ''}>\n${m.body}\n</message>`)
+    .map(
+      (m) =>
+        `<message from="${m.senderRole}"${m.isInternal ? ' internal="true"' : ''}>\n${m.body}\n</message>`,
+    )
     .join('\n');
 
 export async function analyzeTicketClaude({ subject, description, messages = [] }) {
-  const conversation = messages.length ? `\n<conversation>\n${formatConversation(messages)}\n</conversation>` : '';
+  const conversation = messages.length
+    ? `\n<conversation>\n${formatConversation(messages)}\n</conversation>`
+    : '';
 
   const response = await getClient().beta.messages.parse({
     model: config.ai.model,

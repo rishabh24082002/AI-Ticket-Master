@@ -1,7 +1,14 @@
 import { Ticket } from '../models/Ticket.js';
 import { User } from '../models/User.js';
 import { Message } from '../models/Message.js';
-import { ACTIVE_STATUSES, CATEGORIES, PRIORITIES, ROLES, SENTIMENTS, STATUS_VALUES } from '../utils/constants.js';
+import {
+  ACTIVE_STATUSES,
+  CATEGORIES,
+  PRIORITIES,
+  ROLES,
+  SENTIMENTS,
+  STATUS_VALUES,
+} from '../utils/constants.js';
 
 const HOUR = 3600_000;
 const round = (n, d = 1) => (n == null ? null : Number(n.toFixed(d)));
@@ -64,7 +71,9 @@ export async function getOverview({ days }) {
               $group: {
                 _id: null,
                 avgMs: { $avg: { $subtract: ['$firstResponseAt', '$createdAt'] } },
-                withinSla: { $sum: { $cond: [{ $lte: ['$firstResponseAt', '$sla.firstResponseDue'] }, 1, 0] } },
+                withinSla: {
+                  $sum: { $cond: [{ $lte: ['$firstResponseAt', '$sla.firstResponseDue'] }, 1, 0] },
+                },
                 count: { $sum: 1 },
               },
             },
@@ -95,18 +104,26 @@ export async function getOverview({ days }) {
           active: { $sum: { $cond: [{ $in: ['$status', ACTIVE_STATUSES] }, 1, 0] } },
           resolved: { $sum: { $cond: [{ $gte: ['$resolvedAt', since] }, 1, 0] } },
           avgResolutionMs: {
-            $avg: { $cond: [{ $gte: ['$resolvedAt', since] }, { $subtract: ['$resolvedAt', '$createdAt'] }, null] },
+            $avg: {
+              $cond: [{ $gte: ['$resolvedAt', since] }, { $subtract: ['$resolvedAt', '$createdAt'] }, null],
+            },
           },
           avgRating: { $avg: '$rating.score' },
           overdue: {
             $sum: {
-              $cond: [{ $and: [{ $in: ['$status', ACTIVE_STATUSES] }, { $lt: ['$sla.resolutionDue', now] }] }, 1, 0],
+              $cond: [
+                { $and: [{ $in: ['$status', ACTIVE_STATUSES] }, { $lt: ['$sla.resolutionDue', now] }] },
+                1,
+                0,
+              ],
             },
           },
         },
       },
     ]),
-    User.find({ role: { $in: [ROLES.AGENT, ROLES.ADMIN] }, isActive: true }).select('name email role').lean(),
+    User.find({ role: { $in: [ROLES.AGENT, ROLES.ADMIN] }, isActive: true })
+      .select('name email role')
+      .lean(),
     User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
     Message.countDocuments({ createdAt: { $gte: since }, aiAssisted: true }),
   ]);

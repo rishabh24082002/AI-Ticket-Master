@@ -18,7 +18,8 @@ export async function register({ name, email, password }) {
 
 export async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+password +tokenVersion');
-  if (!user || !(await user.comparePassword(password))) throw ApiError.unauthorized('Invalid email or password');
+  if (!user || !(await user.comparePassword(password)))
+    throw ApiError.unauthorized('Invalid email or password');
   if (!user.isActive) throw ApiError.forbidden('This account has been deactivated');
 
   user.lastLoginAt = new Date();
@@ -58,7 +59,11 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
 }
 
 export async function updateProfile(userId, { name }) {
-  const user = await User.findByIdAndUpdate(userId, { name }, { returnDocument: 'after', runValidators: true });
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { name },
+    { returnDocument: 'after', runValidators: true },
+  );
   if (!user) throw ApiError.notFound('User not found');
   return user.toJSON();
 }

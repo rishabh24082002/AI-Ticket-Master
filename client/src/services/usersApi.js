@@ -1,13 +1,17 @@
 import { baseApi, unwrap } from './baseApi';
 
-const clean = (p = {}) => Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined && v !== ''));
+const clean = (p = {}) =>
+  Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined && v !== ''));
 
 export const usersApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getUsers: build.query({
       query: (params) => ({ url: '/users', params: clean(params) }),
       transformResponse: unwrap,
-      providesTags: (r) => [{ type: 'User', id: 'LIST' }, ...(r?.items ?? []).map((u) => ({ type: 'User', id: u._id }))],
+      providesTags: (r) => [
+        { type: 'User', id: 'LIST' },
+        ...(r?.items ?? []).map((u) => ({ type: 'User', id: u._id })),
+      ],
     }),
     getAgents: build.query({
       query: () => '/users/agents',
@@ -31,5 +35,10 @@ export const usersApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetUsersQuery, useGetAgentsQuery, useCreateUserMutation, useUpdateUserMutation, useDeleteUserMutation } =
-  usersApi;
+export const {
+  useGetUsersQuery,
+  useGetAgentsQuery,
+  useCreateUserMutation,
+  useUpdateUserMutation,
+  useDeleteUserMutation,
+} = usersApi;

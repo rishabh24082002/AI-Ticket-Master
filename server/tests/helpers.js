@@ -48,7 +48,11 @@ export async function createTicket(token, body = {}) {
   const res = await api()
     .post('/api/tickets')
     .set(auth(token))
-    .send({ subject: 'Cannot export my report', description: 'Exporting a report to PDF does nothing at all.', ...body });
+    .send({
+      subject: 'Cannot export my report',
+      description: 'Exporting a report to PDF does nothing at all.',
+      ...body,
+    });
   if (res.status !== 201) throw new Error(`createTicket failed: ${JSON.stringify(res.body)}`);
   return res.body.data.ticket;
 }

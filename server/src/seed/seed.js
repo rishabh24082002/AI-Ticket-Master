@@ -26,24 +26,78 @@ const CUSTOMERS = [
 ];
 
 const TEMPLATES = [
-  ['Charged twice for my monthly subscription', 'I was charged twice this month for the Pro plan. Please refund the duplicate payment as soon as possible.'],
-  ['Refund request for annual plan', 'I upgraded to the annual plan by mistake and would like a refund for the difference. Thanks for your help!'],
-  ['Invoice missing company VAT number', 'Our invoices do not show the VAT number we added in billing settings. Our finance team needs corrected invoices.'],
-  ['Cannot log in after password reset', 'I reset my password but still cannot log in. It says invalid credentials every time and I am locked out of my account.'],
-  ['2FA codes not being accepted', 'My authenticator app codes are rejected when I try to sign in. I am unable to access my account at all.'],
-  ['How do I change my account email?', 'Just wondering how to change the email on my profile. I could not find the option in settings.'],
-  ['App crashes when exporting reports', 'The desktop app crashes every time I export a report to PDF. This is the third time this week, really frustrating!!'],
-  ['Dashboard shows wrong totals', 'The revenue widget on the dashboard shows the wrong result compared to the CSV export. Looks like a bug in the calculation.'],
-  ['Production API returning 500 errors', 'URGENT: our production integration is down. All API calls are failing with 500 errors since this morning. This is critical for all users.'],
-  ['Webhook deliveries are delayed', 'Webhook events arrive 10-15 minutes late which breaks our sync. Is there a known performance issue on your server?'],
-  ['Slow page loads in the analytics section', 'The analytics pages are very slow, often more than 20 seconds to load. Timeout errors happen occasionally.'],
-  ['Feature request: dark mode', 'It would be nice to have a dark mode option. Many on our team work late and would love this enhancement.'],
-  ['Suggestion: Slack integration for alerts', 'Could you add support for sending alerts to Slack? It would be a great feature for our on-call team.'],
-  ['Data export missing last week of records', 'The CSV export is missing records from the last week. We rely on this for reporting, please look into it.'],
-  ['Security concern about shared links', 'Shared report links seem accessible without login. This looks like a potential security breach, please check immediately.'],
-  ['Question about team seat limits', 'Quick question - how many seats are included in the Business plan and can we add more later?'],
-  ['Unable to upload files larger than 5MB', 'Uploads fail with an error for files above 5MB. Our plan should support 50MB uploads. This is blocking our work.'],
-  ['Thank you - great onboarding experience', 'Thanks for the excellent onboarding session yesterday, the team really appreciated it. One question: where can we find the recording?'],
+  [
+    'Charged twice for my monthly subscription',
+    'I was charged twice this month for the Pro plan. Please refund the duplicate payment as soon as possible.',
+  ],
+  [
+    'Refund request for annual plan',
+    'I upgraded to the annual plan by mistake and would like a refund for the difference. Thanks for your help!',
+  ],
+  [
+    'Invoice missing company VAT number',
+    'Our invoices do not show the VAT number we added in billing settings. Our finance team needs corrected invoices.',
+  ],
+  [
+    'Cannot log in after password reset',
+    'I reset my password but still cannot log in. It says invalid credentials every time and I am locked out of my account.',
+  ],
+  [
+    '2FA codes not being accepted',
+    'My authenticator app codes are rejected when I try to sign in. I am unable to access my account at all.',
+  ],
+  [
+    'How do I change my account email?',
+    'Just wondering how to change the email on my profile. I could not find the option in settings.',
+  ],
+  [
+    'App crashes when exporting reports',
+    'The desktop app crashes every time I export a report to PDF. This is the third time this week, really frustrating!!',
+  ],
+  [
+    'Dashboard shows wrong totals',
+    'The revenue widget on the dashboard shows the wrong result compared to the CSV export. Looks like a bug in the calculation.',
+  ],
+  [
+    'Production API returning 500 errors',
+    'URGENT: our production integration is down. All API calls are failing with 500 errors since this morning. This is critical for all users.',
+  ],
+  [
+    'Webhook deliveries are delayed',
+    'Webhook events arrive 10-15 minutes late which breaks our sync. Is there a known performance issue on your server?',
+  ],
+  [
+    'Slow page loads in the analytics section',
+    'The analytics pages are very slow, often more than 20 seconds to load. Timeout errors happen occasionally.',
+  ],
+  [
+    'Feature request: dark mode',
+    'It would be nice to have a dark mode option. Many on our team work late and would love this enhancement.',
+  ],
+  [
+    'Suggestion: Slack integration for alerts',
+    'Could you add support for sending alerts to Slack? It would be a great feature for our on-call team.',
+  ],
+  [
+    'Data export missing last week of records',
+    'The CSV export is missing records from the last week. We rely on this for reporting, please look into it.',
+  ],
+  [
+    'Security concern about shared links',
+    'Shared report links seem accessible without login. This looks like a potential security breach, please check immediately.',
+  ],
+  [
+    'Question about team seat limits',
+    'Quick question - how many seats are included in the Business plan and can we add more later?',
+  ],
+  [
+    'Unable to upload files larger than 5MB',
+    'Uploads fail with an error for files above 5MB. Our plan should support 50MB uploads. This is blocking our work.',
+  ],
+  [
+    'Thank you - great onboarding experience',
+    'Thanks for the excellent onboarding session yesterday, the team really appreciated it. One question: where can we find the recording?',
+  ],
 ];
 
 const AGENT_REPLIES = [
@@ -78,12 +132,19 @@ export async function seed({ ticketCount = 72 } = {}) {
   const HOUR = 3600_000;
   const now = Date.now();
 
-  await Promise.all([User.deleteMany({}), Ticket.deleteMany({}), Message.deleteMany({}), Counter.deleteMany({})]);
+  await Promise.all([
+    User.deleteMany({}),
+    Ticket.deleteMany({}),
+    Message.deleteMany({}),
+    Counter.deleteMany({}),
+  ]);
 
   const staff = [];
-  for (const s of STAFF) staff.push(await User.create({ ...s, password: DEMO_PASSWORDS[s.role], lastLoginAt: new Date() }));
+  for (const s of STAFF)
+    staff.push(await User.create({ ...s, password: DEMO_PASSWORDS[s.role], lastLoginAt: new Date() }));
   const customers = [];
-  for (const c of CUSTOMERS) customers.push(await User.create({ ...c, password: DEMO_PASSWORDS.customer, role: 'customer' }));
+  for (const c of CUSTOMERS)
+    customers.push(await User.create({ ...c, password: DEMO_PASSWORDS.customer, role: 'customer' }));
   const agents = staff.filter((u) => u.role === 'agent');
 
   const tickets = [];
@@ -98,14 +159,18 @@ export async function seed({ ticketCount = 72 } = {}) {
 
     const r = rand();
     let status;
-    if (ageHours > 24 * 7) status = r < 0.55 ? 'closed' : r < 0.85 ? 'resolved' : r < 0.93 ? 'waiting_on_customer' : 'in_progress';
-    else if (ageHours > 24) status = r < 0.3 ? 'resolved' : r < 0.55 ? 'waiting_on_customer' : r < 0.85 ? 'in_progress' : 'open';
+    if (ageHours > 24 * 7)
+      status = r < 0.55 ? 'closed' : r < 0.85 ? 'resolved' : r < 0.93 ? 'waiting_on_customer' : 'in_progress';
+    else if (ageHours > 24)
+      status = r < 0.3 ? 'resolved' : r < 0.55 ? 'waiting_on_customer' : r < 0.85 ? 'in_progress' : 'open';
     else status = r < 0.5 ? 'open' : r < 0.8 ? 'in_progress' : 'waiting_on_customer';
 
     const assignee = status === 'open' && rand() < 0.7 ? null : pick(agents);
     const firstResponseAt = assignee ? new Date(createdAt.getTime() + (0.2 + rand() * 30) * HOUR) : undefined;
     const done = status === 'resolved' || status === 'closed';
-    const resolvedAt = done ? new Date(Math.min(now, createdAt.getTime() + (2 + rand() * 110) * HOUR)) : undefined;
+    const resolvedAt = done
+      ? new Date(Math.min(now, createdAt.getTime() + (2 + rand() * 110) * HOUR))
+      : undefined;
 
     const ticket = new Ticket({
       ticketNumber: `TKT-${1001 + i}`,
@@ -131,14 +196,31 @@ export async function seed({ ticketCount = 72 } = {}) {
       firstResponseAt: firstResponseAt && firstResponseAt.getTime() < now ? firstResponseAt : undefined,
       resolvedAt,
       closedAt: status === 'closed' ? resolvedAt : undefined,
-      rating: done && rand() < 0.6 ? { score: Math.min(5, 2 + Math.floor(rand() * 4) + (rand() < 0.4 ? 1 : 0)), ratedAt: resolvedAt } : undefined,
+      rating:
+        done && rand() < 0.6
+          ? { score: Math.min(5, 2 + Math.floor(rand() * 4) + (rand() < 0.4 ? 1 : 0)), ratedAt: resolvedAt }
+          : undefined,
       createdAt,
       updatedAt: resolvedAt ?? new Date(Math.min(now, createdAt.getTime() + 2 * HOUR)),
       lastActivityAt: resolvedAt ?? new Date(Math.min(now, createdAt.getTime() + 2 * HOUR)),
       history: [{ action: 'created', by: customer._id, to: 'open', at: createdAt }],
     });
-    if (assignee) ticket.history.push({ action: 'assigned', from: null, to: assignee._id, by: staff[0]._id, at: createdAt });
-    if (status !== 'open') ticket.history.push({ action: 'status', from: 'open', to: status, by: assignee?._id, at: ticket.updatedAt });
+    if (assignee)
+      ticket.history.push({
+        action: 'assigned',
+        from: null,
+        to: assignee._id,
+        by: staff[0]._id,
+        at: createdAt,
+      });
+    if (status !== 'open')
+      ticket.history.push({
+        action: 'status',
+        from: 'open',
+        to: status,
+        by: assignee?._id,
+        at: ticket.updatedAt,
+      });
     await ticket.validate();
     tickets.push(ticket);
 
@@ -181,7 +263,9 @@ export async function seed({ ticketCount = 72 } = {}) {
   if (messages.length) await Message.collection.insertMany(messages);
   await Counter.create({ _id: 'ticket', seq: 1000 + ticketCount });
 
-  logger.info(`Seeded ${staff.length + customers.length} users, ${tickets.length} tickets, ${messages.length} messages`);
+  logger.info(
+    `Seeded ${staff.length + customers.length} users, ${tickets.length} tickets, ${messages.length} messages`,
+  );
   return { users: staff.length + customers.length, tickets: tickets.length, messages: messages.length };
 }
 

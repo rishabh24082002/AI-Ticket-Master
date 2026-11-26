@@ -54,7 +54,10 @@ export const listTicketsQuery = z
       .default('createdAt'),
     order: z.enum(['asc', 'desc']).default('desc'),
   })
-  .refine((q) => !(q.from && q.to) || q.from <= q.to, { message: '`from` must be before `to`', path: ['from'] });
+  .refine((q) => !(q.from && q.to) || q.from <= q.to, {
+    message: '`from` must be before `to`',
+    path: ['from'],
+  });
 
 export const createMessageSchema = z.object({
   body: z.string().trim().min(1, 'Message cannot be empty').max(5000),

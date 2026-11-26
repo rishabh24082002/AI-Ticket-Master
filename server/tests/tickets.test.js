@@ -9,7 +9,10 @@ beforeEach(clearDb);
 describe('ticket creation & AI triage', () => {
   it('only customers can create tickets; ticket numbers are sequential', async () => {
     const { token: agent } = await createUser('agent');
-    const denied = await api().post('/api/tickets').set(auth(agent)).send({ subject: 'Hello there', description: 'Some long description here' });
+    const denied = await api()
+      .post('/api/tickets')
+      .set(auth(agent))
+      .send({ subject: 'Hello there', description: 'Some long description here' });
     expect(denied.status).toBe(403);
 
     const { token } = await createUser('customer');
@@ -40,7 +43,11 @@ describe('ticket creation & AI triage', () => {
 
   it('never downgrades a priority chosen by the customer', async () => {
     const { token } = await createUser('customer');
-    const t = await createTicket(token, { subject: 'How do I export data?', description: 'Just a question about how to export.', priority: 'high' });
+    const t = await createTicket(token, {
+      subject: 'How do I export data?',
+      description: 'Just a question about how to export.',
+      priority: 'high',
+    });
     await drain();
     expect((await Ticket.findById(t._id)).priority).toBe('high');
   });
@@ -50,8 +57,12 @@ describe('ticket creation & AI triage', () => {
     const { token: admin } = await createUser('admin');
     const t = await createTicket(customer);
     await drain();
-    expect((await api().get(`/api/tickets/${t._id}`).set(auth(customer))).body.data.ticket.ai).toBeUndefined();
-    expect((await api().get(`/api/tickets/${t._id}`).set(auth(admin))).body.data.ticket.ai.status).toBe('completed');
+    expect(
+      (await api().get(`/api/tickets/${t._id}`).set(auth(customer))).body.data.ticket.ai,
+    ).toBeUndefined();
+    expect((await api().get(`/api/tickets/${t._id}`).set(auth(admin))).body.data.ticket.ai.status).toBe(
+      'completed',
+    );
   });
 });
 
@@ -66,9 +77,21 @@ describe('listing: RBAC scope, search, filters, sorting, pagination', () => {
       createUser('agent'),
       createUser('admin'),
     ]);
-    await createTicket(c1.token, { subject: 'Invoice is missing VAT number', description: 'Our invoice has no VAT number on it.', priority: 'low' });
-    await createTicket(c1.token, { subject: 'Production outage on API', description: 'All API calls fail since this morning.', priority: 'urgent' });
-    const t3 = await createTicket(c2.token, { subject: 'Password reset email never arrives', description: 'I requested a reset several times.', priority: 'medium' });
+    await createTicket(c1.token, {
+      subject: 'Invoice is missing VAT number',
+      description: 'Our invoice has no VAT number on it.',
+      priority: 'low',
+    });
+    await createTicket(c1.token, {
+      subject: 'Production outage on API',
+      description: 'All API calls fail since this morning.',
+      priority: 'urgent',
+    });
+    const t3 = await createTicket(c2.token, {
+      subject: 'Password reset email never arrives',
+      description: 'I requested a reset several times.',
+      priority: 'medium',
+    });
     await drain();
     await Ticket.updateOne({ _id: t3._id }, { assignedTo: agentB.user._id, status: 'in_progress' });
   });
@@ -96,8 +119,16 @@ describe('listing: RBAC scope, search, filters, sorting, pagination', () => {
   });
 
   it('filters by multiple statuses / priorities and paginates', async () => {
-    const res = await api().get('/api/tickets?status=open&priority=low,urgent&limit=1&page=2').set(auth(admin.token));
-    expect(res.body.data.pagination).toMatchObject({ total: 2, page: 2, totalPages: 2, hasNextPage: false, hasPrevPage: true });
+    const res = await api()
+      .get('/api/tickets?status=open&priority=low,urgent&limit=1&page=2')
+      .set(auth(admin.token));
+    expect(res.body.data.pagination).toMatchObject({
+      total: 2,
+      page: 2,
+      totalPages: 2,
+      hasNextPage: false,
+      hasPrevPage: true,
+    });
     expect(res.body.data.items).toHaveLength(1);
   });
 
@@ -105,8 +136,11 @@ describe('listing: RBAC scope, search, filters, sorting, pagination', () => {
     const text = await api().get('/api/tickets?search=invoice').set(auth(admin.token));
     expect(text.body.data.items.map((t) => t.subject)).toEqual(['Invoice is missing VAT number']);
 
-    const [first] = (await api().get('/api/tickets?sortBy=ticketNumber&order=asc').set(auth(admin.token))).body.data.items;
-    const byNumber = await api().get(`/api/tickets?search=${first.ticketNumber.toLowerCase()}`).set(auth(admin.token));
+    const [first] = (await api().get('/api/tickets?sortBy=ticketNumber&order=asc').set(auth(admin.token)))
+      .body.data.items;
+    const byNumber = await api()
+      .get(`/api/tickets?search=${first.ticketNumber.toLowerCase()}`)
+      .set(auth(admin.token));
     expect(byNumber.body.data.items).toHaveLength(1);
     expect(byNumber.body.data.items[0].ticketNumber).toBe(first.ticketNumber);
   });
@@ -114,7 +148,9 @@ describe('listing: RBAC scope, search, filters, sorting, pagination', () => {
   it('rejects invalid query parameters', async () => {
     const res = await api().get('/api/tickets?status=banana&limit=1000').set(auth(admin.token));
     expect(res.status).toBe(400);
-    expect(res.body.details.map((d) => d.field.split('.')[0])).toEqual(expect.arrayContaining(['status', 'limit']));
+    expect(res.body.details.map((d) => d.field.split('.')[0])).toEqual(
+      expect.arrayContaining(['status', 'limit']),
+    );
   });
 
   it("returns 404 (not 403) for another customer's ticket to avoid leaking its existence", async () => {
@@ -128,8 +164,12 @@ describe('updates, assignment and priority management', () => {
   it('customers can close/reopen but cannot change priority', async () => {
     const { token } = await createUser('customer');
     const t = await createTicket(token);
-    expect((await api().patch(`/api/tickets/${t._id}`).set(auth(token)).send({ priority: 'urgent' })).status).toBe(403);
-    expect((await api().patch(`/api/tickets/${t._id}`).set(auth(token)).send({ status: 'in_progress' })).status).toBe(403);
+    expect(
+      (await api().patch(`/api/tickets/${t._id}`).set(auth(token)).send({ priority: 'urgent' })).status,
+    ).toBe(403);
+    expect(
+      (await api().patch(`/api/tickets/${t._id}`).set(auth(token)).send({ status: 'in_progress' })).status,
+    ).toBe(403);
     const closed = await api().patch(`/api/tickets/${t._id}`).set(auth(token)).send({ status: 'closed' });
     expect(closed.body.data.ticket.status).toBe('closed');
     expect(closed.body.data.ticket.closedAt).toBeDefined();
@@ -143,7 +183,9 @@ describe('updates, assignment and priority management', () => {
     const t = await createTicket(customer);
     await drain();
 
-    expect((await api().patch(`/api/tickets/${t._id}`).set(auth(agent)).send({ priority: 'high' })).status).toBe(403);
+    expect(
+      (await api().patch(`/api/tickets/${t._id}`).set(auth(agent)).send({ priority: 'high' })).status,
+    ).toBe(403);
 
     const claim = await api().post(`/api/tickets/${t._id}/assign`).set(auth(agent)).send({});
     expect(claim.status).toBe(200);
@@ -152,7 +194,9 @@ describe('updates, assignment and priority management', () => {
 
     const upd = await api().patch(`/api/tickets/${t._id}`).set(auth(agent)).send({ priority: 'urgent' });
     expect(upd.body.data.ticket.priority).toBe('urgent');
-    expect(new Date(upd.body.data.ticket.sla.resolutionDue) - new Date(upd.body.data.ticket.createdAt)).toBe(8 * 3600_000);
+    expect(new Date(upd.body.data.ticket.sla.resolutionDue) - new Date(upd.body.data.ticket.createdAt)).toBe(
+      8 * 3600_000,
+    );
   });
 
   it('an agent cannot take a ticket already assigned to someone else', async () => {
@@ -184,10 +228,23 @@ describe('updates, assignment and priority management', () => {
     const { token: admin } = await createUser('admin');
     const agent = await createUser('agent');
     const t = await createTicket(customer);
-    expect((await api().post(`/api/tickets/${t._id}/assign`).set(auth(admin)).send({ agentId: cust._id.toString() })).status).toBe(400);
-    const ok = await api().post(`/api/tickets/${t._id}/assign`).set(auth(admin)).send({ agentId: agent.user._id.toString() });
+    expect(
+      (
+        await api()
+          .post(`/api/tickets/${t._id}/assign`)
+          .set(auth(admin))
+          .send({ agentId: cust._id.toString() })
+      ).status,
+    ).toBe(400);
+    const ok = await api()
+      .post(`/api/tickets/${t._id}/assign`)
+      .set(auth(admin))
+      .send({ agentId: agent.user._id.toString() });
     expect(ok.body.data.ticket.assignedTo.name).toBe(agent.user.name);
-    const unassign = await api().post(`/api/tickets/${t._id}/assign`).set(auth(admin)).send({ agentId: null });
+    const unassign = await api()
+      .post(`/api/tickets/${t._id}/assign`)
+      .set(auth(admin))
+      .send({ agentId: null });
     expect(unassign.body.data.ticket.assignedTo).toBeNull();
   });
 
@@ -220,8 +277,14 @@ describe('conversation', () => {
     const t = await createTicket(customer);
     await drain();
 
-    await api().post(`/api/tickets/${t._id}/messages`).set(auth(agent)).send({ body: 'Checked logs, looks like deploy issue', isInternal: true });
-    const reply = await api().post(`/api/tickets/${t._id}/messages`).set(auth(agent)).send({ body: 'We are on it!' });
+    await api()
+      .post(`/api/tickets/${t._id}/messages`)
+      .set(auth(agent))
+      .send({ body: 'Checked logs, looks like deploy issue', isInternal: true });
+    const reply = await api()
+      .post(`/api/tickets/${t._id}/messages`)
+      .set(auth(agent))
+      .send({ body: 'We are on it!' });
     expect(reply.status).toBe(201);
 
     const after = await Ticket.findById(t._id);
@@ -235,28 +298,46 @@ describe('conversation', () => {
     const staffView = await api().get(`/api/tickets/${t._id}/messages`).set(auth(agent));
     expect(staffView.body.data.messages).toHaveLength(2);
 
-    await api().post(`/api/tickets/${t._id}/messages`).set(auth(customer)).send({ body: 'Thanks, here are details' });
+    await api()
+      .post(`/api/tickets/${t._id}/messages`)
+      .set(auth(customer))
+      .send({ body: 'Thanks, here are details' });
     expect((await Ticket.findById(t._id)).status).toBe('in_progress');
   });
 
   it('customers cannot post internal notes and nobody can post on closed tickets', async () => {
     const { token: customer } = await createUser('customer');
     const t = await createTicket(customer);
-    expect((await api().post(`/api/tickets/${t._id}/messages`).set(auth(customer)).send({ body: 'x', isInternal: true })).status).toBe(403);
+    expect(
+      (
+        await api()
+          .post(`/api/tickets/${t._id}/messages`)
+          .set(auth(customer))
+          .send({ body: 'x', isInternal: true })
+      ).status,
+    ).toBe(403);
     await api().patch(`/api/tickets/${t._id}`).set(auth(customer)).send({ status: 'closed' });
-    expect((await api().post(`/api/tickets/${t._id}/messages`).set(auth(customer)).send({ body: 'hello?' })).status).toBe(409);
+    expect(
+      (await api().post(`/api/tickets/${t._id}/messages`).set(auth(customer)).send({ body: 'hello?' }))
+        .status,
+    ).toBe(409);
   });
 
   it('supports cursor pagination of messages', async () => {
     const { token: customer } = await createUser('customer');
     const t = await createTicket(customer);
     for (let i = 0; i < 5; i += 1) {
-      await api().post(`/api/tickets/${t._id}/messages`).set(auth(customer)).send({ body: `msg ${i}` });
+      await api()
+        .post(`/api/tickets/${t._id}/messages`)
+        .set(auth(customer))
+        .send({ body: `msg ${i}` });
     }
     const page1 = await api().get(`/api/tickets/${t._id}/messages?limit=3`).set(auth(customer));
     expect(page1.body.data.messages.map((m) => m.body)).toEqual(['msg 2', 'msg 3', 'msg 4']);
     expect(page1.body.data.hasMore).toBe(true);
-    const page2 = await api().get(`/api/tickets/${t._id}/messages?limit=3&before=${page1.body.data.messages[0].createdAt}`).set(auth(customer));
+    const page2 = await api()
+      .get(`/api/tickets/${t._id}/messages?limit=3&before=${page1.body.data.messages[0].createdAt}`)
+      .set(auth(customer));
     expect(page2.body.data.messages.map((m) => m.body)).toEqual(['msg 0', 'msg 1']);
     expect(page2.body.data.hasMore).toBe(false);
   });
@@ -267,12 +348,19 @@ describe('rating & AI assistance', () => {
     const { token: customer } = await createUser('customer');
     const { token: admin } = await createUser('admin');
     const t = await createTicket(customer);
-    expect((await api().post(`/api/tickets/${t._id}/rating`).set(auth(customer)).send({ score: 5 })).status).toBe(400);
+    expect(
+      (await api().post(`/api/tickets/${t._id}/rating`).set(auth(customer)).send({ score: 5 })).status,
+    ).toBe(400);
     await api().patch(`/api/tickets/${t._id}`).set(auth(admin)).send({ status: 'resolved' });
-    const res = await api().post(`/api/tickets/${t._id}/rating`).set(auth(customer)).send({ score: 5, comment: 'Great!' });
+    const res = await api()
+      .post(`/api/tickets/${t._id}/rating`)
+      .set(auth(customer))
+      .send({ score: 5, comment: 'Great!' });
     expect(res.status).toBe(200);
     expect(res.body.data.ticket.rating.score).toBe(5);
-    expect((await api().post(`/api/tickets/${t._id}/rating`).set(auth(customer)).send({ score: 9 })).status).toBe(400);
+    expect(
+      (await api().post(`/api/tickets/${t._id}/rating`).set(auth(customer)).send({ score: 9 })).status,
+    ).toBe(400);
   });
 
   it('staff get AI reply suggestions and re-analysis; customers do not', async () => {
@@ -293,7 +381,8 @@ describe('rating & AI assistance', () => {
 
 describe('dashboard counters match the list their card links to', () => {
   const ACTIVE = 'open,in_progress,waiting_on_customer';
-  const total = async (token, query) => (await api().get(`/api/tickets?${query}`).set(auth(token))).body.data.pagination.total;
+  const total = async (token, query) =>
+    (await api().get(`/api/tickets?${query}`).set(auth(token))).body.data.pagination.total;
 
   it('holds for customers, agents and admins across mixed statuses', async () => {
     const customer = await createUser('customer');
@@ -301,10 +390,14 @@ describe('dashboard counters match the list their card links to', () => {
     const admin = await createUser('admin');
 
     const tickets = [];
-    for (let i = 0; i < 6; i += 1) tickets.push(await createTicket(customer.token, { priority: ['low', 'high', 'urgent'][i % 3] }));
+    for (let i = 0; i < 6; i += 1)
+      tickets.push(await createTicket(customer.token, { priority: ['low', 'high', 'urgent'][i % 3] }));
     await drain();
     await Ticket.updateOne({ _id: tickets[0]._id }, { status: 'in_progress', assignedTo: agent.user._id });
-    await Ticket.updateOne({ _id: tickets[1]._id }, { status: 'waiting_on_customer', assignedTo: agent.user._id });
+    await Ticket.updateOne(
+      { _id: tickets[1]._id },
+      { status: 'waiting_on_customer', assignedTo: agent.user._id },
+    );
     await Ticket.updateOne({ _id: tickets[2]._id }, { status: 'resolved', assignedTo: agent.user._id });
     await Ticket.updateOne({ _id: tickets[3]._id }, { status: 'closed' });
 
@@ -318,7 +411,9 @@ describe('dashboard counters match the list their card links to', () => {
     const a = await stats(agent.token);
     expect(await total(agent.token, `assignedTo=me&status=${ACTIVE}`)).toBe(a.assignedToMe);
     expect(await total(agent.token, `assignedTo=unassigned&status=${ACTIVE}`)).toBe(a.unassigned);
-    expect(await total(agent.token, `priority=urgent,high&status=${ACTIVE}`)).toBe((a.byPriority.urgent ?? 0) + (a.byPriority.high ?? 0));
+    expect(await total(agent.token, `priority=urgent,high&status=${ACTIVE}`)).toBe(
+      (a.byPriority.urgent ?? 0) + (a.byPriority.high ?? 0),
+    );
     expect(await total(agent.token, 'overdue=true')).toBe(a.overdue);
 
     const ad = await stats(admin.token);

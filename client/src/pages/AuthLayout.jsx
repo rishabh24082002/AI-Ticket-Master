@@ -14,9 +14,11 @@ export function AuthLayout({ title, subtitle, children }) {
           <Headset className="h-7 w-7" /> SupportIQ
         </div>
         <div>
-          <h2 className="text-3xl leading-tight font-semibold">Customer support,
+          <h2 className="text-3xl leading-tight font-semibold">
+            Customer support,
             <br />
-            with intelligence built in.</h2>
+            with intelligence built in.
+          </h2>
           <ul className="mt-8 space-y-4">
             {FEATURES.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-blue-100">

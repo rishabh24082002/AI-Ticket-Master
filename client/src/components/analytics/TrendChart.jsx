@@ -47,9 +47,13 @@ export function TrendChart({ data }) {
             <caption className="sr-only">Tickets created and resolved per day</caption>
             <thead className="sticky top-0 bg-slate-50 text-xs text-slate-500">
               <tr>
-                <th scope="col" className="px-3 py-2 text-left font-medium">Date</th>
+                <th scope="col" className="px-3 py-2 text-left font-medium">
+                  Date
+                </th>
                 {SERIES.map((s) => (
-                  <th key={s.key} scope="col" className="px-3 py-2 text-right font-medium">{s.label}</th>
+                  <th key={s.key} scope="col" className="px-3 py-2 text-right font-medium">
+                    {s.label}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -77,7 +81,12 @@ export function TrendChart({ data }) {
                 axisLine={{ stroke: '#c2c2c2' }}
                 tickLine={false}
               />
-              <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#666666' }} axisLine={false} tickLine={false} />
+              <YAxis
+                allowDecimals={false}
+                tick={{ fontSize: 12, fill: '#666666' }}
+                axisLine={false}
+                tickLine={false}
+              />
               <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#c2c2c2', strokeDasharray: '3 3' }} />
               <Legend iconType="plainline" wrapperStyle={{ fontSize: 12, color: '#666666' }} />
               {SERIES.map((s) => (

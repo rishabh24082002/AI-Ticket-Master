@@ -2,8 +2,30 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
 const DEFAULTS = { page: 1, limit: 10, sortBy: 'createdAt', order: 'desc' };
-const KEYS = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue', 'from', 'sortBy', 'order', 'page', 'limit'];
-const FILTER_KEYS = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue', 'from'];
+const KEYS = [
+  'search',
+  'status',
+  'priority',
+  'category',
+  'sentiment',
+  'assignedTo',
+  'overdue',
+  'from',
+  'sortBy',
+  'order',
+  'page',
+  'limit',
+];
+const FILTER_KEYS = [
+  'search',
+  'status',
+  'priority',
+  'category',
+  'sentiment',
+  'assignedTo',
+  'overdue',
+  'from',
+];
 
 export function useTicketQueryParams() {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -57,7 +57,10 @@ export function createApp() {
     app.get('/{*splat}', (_req, res) => res.sendFile(path.join(CLIENT_DIST, 'index.html')));
   } else {
     app.get('/', (_req, res) =>
-      res.json({ success: true, data: { name: 'SupportIQ API', docs: 'See README.md and the Postman collection' } }),
+      res.json({
+        success: true,
+        data: { name: 'SupportIQ API', docs: 'See README.md and the Postman collection' },
+      }),
     );
   }
 

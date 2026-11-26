@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Search, X } from 'lucide-react';
-import { ACTIVE_PARAM, CATEGORIES, PRIORITIES, SENTIMENTS, SORT_OPTIONS, STATUSES } from '../../utils/constants';
+import {
+  ACTIVE_PARAM,
+  CATEGORIES,
+  PRIORITIES,
+  SENTIMENTS,
+  SORT_OPTIONS,
+  STATUSES,
+} from '../../utils/constants';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatDate } from '../../utils/format';
 import { Button } from '../ui/Button';
 
-const selectCls = 'h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-700 focus:border-brand-500 focus:outline-none';
+const selectCls =
+  'h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-700 focus:border-brand-500 focus:outline-none';
 
 const STATUS_OPTIONS = [{ value: ACTIVE_PARAM, label: 'Active (not resolved)' }, ...STATUSES];
 
@@ -13,12 +21,26 @@ export function FilterSelect({ label, value, onChange, options, allLabel = 'All'
   const known = !value || options.some((o) => o.value === value);
   const allOptions = known
     ? options
-    : [{ value, label: value.split(',').map((v) => options.find((o) => o.value === v)?.label ?? v).join(' + ') }, ...options];
+    : [
+        {
+          value,
+          label: value
+            .split(',')
+            .map((v) => options.find((o) => o.value === v)?.label ?? v)
+            .join(' + '),
+        },
+        ...options,
+      ];
 
   return (
     <label className="flex flex-col gap-1">
       <span className="text-xs font-medium text-slate-500">{label}</span>
-      <select className={selectCls} aria-label={label} value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
+      <select
+        className={selectCls}
+        aria-label={label}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value || undefined)}
+      >
         <option value="">{allLabel}</option>
         {allOptions.map((o) => (
           <option key={o.value} value={o.value}>
@@ -45,7 +67,10 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
   return (
     <div className="space-y-3 border-b border-slate-100 p-4">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+          aria-hidden
+        />
         <input
           type="search"
           value={search}
@@ -57,9 +82,24 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-end">
-        <FilterSelect label="Status" value={params.status} onChange={(v) => update({ status: v })} options={STATUS_OPTIONS} />
-        <FilterSelect label="Priority" value={params.priority} onChange={(v) => update({ priority: v })} options={PRIORITIES} />
-        <FilterSelect label="Category" value={params.category} onChange={(v) => update({ category: v })} options={CATEGORIES} />
+        <FilterSelect
+          label="Status"
+          value={params.status}
+          onChange={(v) => update({ status: v })}
+          options={STATUS_OPTIONS}
+        />
+        <FilterSelect
+          label="Priority"
+          value={params.priority}
+          onChange={(v) => update({ priority: v })}
+          options={PRIORITIES}
+        />
+        <FilterSelect
+          label="Category"
+          value={params.category}
+          onChange={(v) => update({ category: v })}
+          options={CATEGORIES}
+        />
         {isStaff && (
           <>
             <FilterSelect
@@ -72,7 +112,12 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
                 { value: 'unassigned', label: 'Unassigned' },
               ]}
             />
-            <FilterSelect label="Sentiment (AI)" value={params.sentiment} onChange={(v) => update({ sentiment: v })} options={SENTIMENTS} />
+            <FilterSelect
+              label="Sentiment (AI)"
+              value={params.sentiment}
+              onChange={(v) => update({ sentiment: v })}
+              options={SENTIMENTS}
+            />
           </>
         )}
         <FilterSelect
@@ -89,7 +134,12 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
         <div className="col-span-2 flex items-end gap-2 sm:col-span-1 lg:ml-auto">
           <label className="flex flex-1 flex-col gap-1">
             <span className="text-xs font-medium text-slate-500">Sort by</span>
-            <select className={selectCls} aria-label="Sort by" value={params.sortBy} onChange={(e) => update({ sortBy: e.target.value })}>
+            <select
+              className={selectCls}
+              aria-label="Sort by"
+              value={params.sortBy}
+              onChange={(e) => update({ sortBy: e.target.value })}
+            >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -104,7 +154,11 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
             aria-label={`Sort ${params.order === 'desc' ? 'descending' : 'ascending'} - click to toggle`}
             title={params.order === 'desc' ? 'Descending' : 'Ascending'}
           >
-            {params.order === 'desc' ? <ArrowDownWideNarrow className="h-4 w-4" /> : <ArrowUpNarrowWide className="h-4 w-4" />}
+            {params.order === 'desc' ? (
+              <ArrowDownWideNarrow className="h-4 w-4" />
+            ) : (
+              <ArrowUpNarrowWide className="h-4 w-4" />
+            )}
           </Button>
         </div>
       </div>
@@ -114,12 +168,21 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
           {params.from && (
             <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">
               Created since {formatDate(params.from)}
-              <button type="button" onClick={() => update({ from: undefined })} aria-label="Remove date filter" className="rounded-full hover:bg-brand-100">
+              <button
+                type="button"
+                onClick={() => update({ from: undefined })}
+                aria-label="Remove date filter"
+                className="rounded-full hover:bg-brand-100"
+              >
                 <X className="h-3.5 w-3.5" />
               </button>
             </span>
           )}
-          <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline">
+          <button
+            type="button"
+            onClick={reset}
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline"
+          >
             <X className="h-3.5 w-3.5" /> Clear {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''}
           </button>
         </div>

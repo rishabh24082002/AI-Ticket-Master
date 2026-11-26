@@ -1,5 +1,9 @@
 import authReducer, { loggedOut, setCredentials, updateUser } from '../features/auth/authSlice';
-import notificationsReducer, { allRead, notificationReceived, selectUnreadCount } from '../features/notifications/notificationsSlice';
+import notificationsReducer, {
+  allRead,
+  notificationReceived,
+  selectUnreadCount,
+} from '../features/notifications/notificationsSlice';
 import { errorMessage, formatHours, initials, timeAgo } from '../utils/format';
 import { pageList } from '../utils/pagination';
 import { ticketSchema, registerSchema } from '../utils/schemas';
@@ -60,7 +64,9 @@ describe('format utils', () => {
 
   it('extracts readable messages from RTK Query errors', () => {
     expect(errorMessage({ data: { message: 'Nope' } })).toBe('Nope');
-    expect(errorMessage({ data: { message: 'Validation failed', details: [{ message: 'A' }, { message: 'B' }] } })).toBe('A, B');
+    expect(
+      errorMessage({ data: { message: 'Validation failed', details: [{ message: 'A' }, { message: 'B' }] } }),
+    ).toBe('A, B');
     expect(errorMessage({ error: 'TypeError: Failed to fetch' })).toBe('TypeError: Failed to fetch');
   });
 });
@@ -75,13 +81,21 @@ describe('pageList', () => {
 
 describe('client schemas mirror server rules', () => {
   it('rejects short ticket subjects', () => {
-    expect(ticketSchema.safeParse({ subject: 'Hi', description: 'long enough description' }).success).toBe(false);
+    expect(ticketSchema.safeParse({ subject: 'Hi', description: 'long enough description' }).success).toBe(
+      false,
+    );
   });
 
   it('requires matching passwords with a letter and digit', () => {
     const base = { name: 'Jane', email: 'jane@x.dev' };
-    expect(registerSchema.safeParse({ ...base, password: 'password1', confirmPassword: 'password2' }).success).toBe(false);
-    expect(registerSchema.safeParse({ ...base, password: 'password', confirmPassword: 'password' }).success).toBe(false);
-    expect(registerSchema.safeParse({ ...base, password: 'password1', confirmPassword: 'password1' }).success).toBe(true);
+    expect(
+      registerSchema.safeParse({ ...base, password: 'password1', confirmPassword: 'password2' }).success,
+    ).toBe(false);
+    expect(
+      registerSchema.safeParse({ ...base, password: 'password', confirmPassword: 'password' }).success,
+    ).toBe(false);
+    expect(
+      registerSchema.safeParse({ ...base, password: 'password1', confirmPassword: 'password1' }).success,
+    ).toBe(true);
   });
 });

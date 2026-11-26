@@ -31,7 +31,9 @@ export async function suggestReply(input) {
       const result = await suggestReplyClaude(input);
       return { ...result, provider: 'claude' };
     } catch (err) {
-      logger.warn(`AI reply suggestion via Claude failed (${describeClaudeError(err)}); using heuristic fallback`);
+      logger.warn(
+        `AI reply suggestion via Claude failed (${describeClaudeError(err)}); using heuristic fallback`,
+      );
     }
   }
   return { reply: suggestReplyHeuristic(input), provider: 'heuristic', model: null };

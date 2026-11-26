@@ -250,7 +250,10 @@ export async function getTicketStats(user) {
         unassigned: [{ $match: { assignedTo: null, status: { $in: ACTIVE_STATUSES } } }, { $count: 'count' }],
         total: [{ $count: 'count' }],
         ...(user.role === ROLES.AGENT && {
-          mine: [{ $match: { assignedTo: new ObjectId(user.id), status: { $in: ACTIVE_STATUSES } } }, { $count: 'count' }],
+          mine: [
+            { $match: { assignedTo: new ObjectId(user.id), status: { $in: ACTIVE_STATUSES } } },
+            { $count: 'count' },
+          ],
         }),
       },
     },
@@ -279,7 +282,9 @@ function assertCustomerChange(ticket, data) {
     throw ApiError.badRequest('Ticket details can only be edited while the ticket is open');
   }
   if (data.status && data.status !== ticket.status) {
-    const reopening = data.status === TICKET_STATUS.OPEN && [TICKET_STATUS.RESOLVED, TICKET_STATUS.CLOSED].includes(ticket.status);
+    const reopening =
+      data.status === TICKET_STATUS.OPEN &&
+      [TICKET_STATUS.RESOLVED, TICKET_STATUS.CLOSED].includes(ticket.status);
     const closing = data.status === TICKET_STATUS.CLOSED;
     if (!reopening && !closing) throw ApiError.forbidden('Customers can only close or reopen their tickets');
   }
@@ -317,7 +322,10 @@ export async function updateTicket(user, id, data) {
 }
 
 export async function findLeastLoadedAgent() {
-  const agents = await User.find({ role: ROLES.AGENT, isActive: true }).select('_id name').sort({ name: 1 }).lean();
+  const agents = await User.find({ role: ROLES.AGENT, isActive: true })
+    .select('_id name')
+    .sort({ name: 1 })
+    .lean();
   if (!agents.length) throw ApiError.badRequest('No active agents available for assignment');
 
   const loads = await Ticket.aggregate([
@@ -325,7 +333,9 @@ export async function findLeastLoadedAgent() {
     { $group: { _id: '$assignedTo', count: { $sum: 1 } } },
   ]);
   const loadOf = new Map(loads.map((l) => [l._id.toString(), l.count]));
-  return agents.reduce((best, a) => ((loadOf.get(a._id.toString()) ?? 0) < (loadOf.get(best._id.toString()) ?? 0) ? a : best));
+  return agents.reduce((best, a) =>
+    (loadOf.get(a._id.toString()) ?? 0) < (loadOf.get(best._id.toString()) ?? 0) ? a : best,
+  );
 }
 
 export async function assignTicket(user, id, { agentId, auto }) {
@@ -338,8 +348,10 @@ export async function assignTicket(user, id, { agentId, auto }) {
       if (previous !== user.id) throw ApiError.forbidden('You can only release tickets assigned to you');
       targetId = null;
     } else {
-      if (agentId && agentId !== user.id) throw ApiError.forbidden('Agents can only assign tickets to themselves');
-      if (previous && previous !== user.id) throw ApiError.conflict('Ticket is already assigned to another agent');
+      if (agentId && agentId !== user.id)
+        throw ApiError.forbidden('Agents can only assign tickets to themselves');
+      if (previous && previous !== user.id)
+        throw ApiError.conflict('Ticket is already assigned to another agent');
       targetId = user.id;
     }
   } else if (auto || agentId === undefined) {
@@ -347,7 +359,11 @@ export async function assignTicket(user, id, { agentId, auto }) {
   } else if (agentId === null) {
     targetId = null;
   } else {
-    const agent = await User.findOne({ _id: agentId, isActive: true, role: { $in: [ROLES.AGENT, ROLES.ADMIN] } }).lean();
+    const agent = await User.findOne({
+      _id: agentId,
+      isActive: true,
+      role: { $in: [ROLES.AGENT, ROLES.ADMIN] },
+    }).lean();
     if (!agent) throw ApiError.badRequest('Assignee must be an active agent or admin');
     targetId = agentId;
   }
@@ -355,16 +371,30 @@ export async function assignTicket(user, id, { agentId, auto }) {
   if (previous === targetId) return populateAndSerialize(ticket, user);
 
   ticket.assignedTo = targetId;
-  ticket.history.push({ action: 'assigned', from: previous, to: targetId, by: user.id, note: auto ? 'auto-assign' : undefined });
+  ticket.history.push({
+    action: 'assigned',
+    from: previous,
+    to: targetId,
+    by: user.id,
+    note: auto ? 'auto-assign' : undefined,
+  });
   if (targetId && ticket.status === TICKET_STATUS.OPEN) {
-    ticket.history.push({ action: 'status', from: ticket.status, to: TICKET_STATUS.IN_PROGRESS, by: user.id });
+    ticket.history.push({
+      action: 'status',
+      from: ticket.status,
+      to: TICKET_STATUS.IN_PROGRESS,
+      by: user.id,
+    });
     ticket.status = TICKET_STATUS.IN_PROGRESS;
   }
   ticket.lastActivityAt = new Date();
   await ticket.save();
 
   const result = await populateAndSerialize(ticket, user);
-  emitTicketEvent('ticket:updated', ticket, { extraUserIds: [previous], notifyAgentQueue: previous === null });
+  emitTicketEvent('ticket:updated', ticket, {
+    extraUserIds: [previous],
+    notifyAgentQueue: previous === null,
+  });
   if (targetId && targetId !== user.id) {
     notifyUsers([targetId], {
       type: 'ticket_assigned',
@@ -392,7 +422,11 @@ export async function rateTicket(user, id, { score, comment }) {
 export async function deleteTicket(user, id) {
   const ticket = await loadVisibleTicket(user, id);
   await Promise.all([Message.deleteMany({ ticket: ticket._id }), ticket.deleteOne()]);
-  emitTicketEvent('ticket:deleted', { _id: ticket._id, customer: ticket.customer, assignedTo: ticket.assignedTo });
+  emitTicketEvent('ticket:deleted', {
+    _id: ticket._id,
+    customer: ticket.customer,
+    assignedTo: ticket.assignedTo,
+  });
 }
 
 async function conversationFor(ticketId) {
@@ -401,13 +435,19 @@ async function conversationFor(ticketId) {
     .limit(30)
     .populate('sender', 'name role')
     .lean();
-  return messages.reverse().map((m) => ({ body: m.body, isInternal: m.isInternal, senderRole: m.sender?.role ?? 'unknown' }));
+  return messages
+    .reverse()
+    .map((m) => ({ body: m.body, isInternal: m.isInternal, senderRole: m.sender?.role ?? 'unknown' }));
 }
 
 export async function reanalyzeTicket(user, id) {
   const ticket = await loadVisibleTicket(user, id);
   const messages = await conversationFor(ticket._id);
-  const analysis = await ai.analyzeTicket({ subject: ticket.subject, description: ticket.description, messages });
+  const analysis = await ai.analyzeTicket({
+    subject: ticket.subject,
+    description: ticket.description,
+    messages,
+  });
 
   const updated = await withVersionRetry(async () => {
     const doc = await Ticket.findById(ticket._id);

@@ -11,11 +11,14 @@ export const pagination = {
 };
 
 export const csvEnum = (values) =>
-  z.preprocess((v) => {
-    if (v === undefined || v === '') return undefined;
-    const arr = Array.isArray(v) ? v : String(v).split(',');
-    return arr.map((s) => String(s).trim()).filter(Boolean);
-  }, z.array(z.enum(values)).optional());
+  z.preprocess(
+    (v) => {
+      if (v === undefined || v === '') return undefined;
+      const arr = Array.isArray(v) ? v : String(v).split(',');
+      return arr.map((s) => String(s).trim()).filter(Boolean);
+    },
+    z.array(z.enum(values)).optional(),
+  );
 
 export const booleanString = z
   .enum(['true', 'false'])
@@ -24,7 +27,12 @@ export const booleanString = z
 
 export const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export const email = z.string().trim().toLowerCase().pipe(z.email('Invalid email address')).pipe(z.string().max(254));
+export const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Invalid email address'))
+  .pipe(z.string().max(254));
 
 export const password = z
   .string()

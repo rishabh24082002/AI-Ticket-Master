@@ -2,7 +2,9 @@ import { baseApi, unwrap } from './baseApi';
 
 const cleanParams = (params = {}) =>
   Object.fromEntries(
-    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)),
+    Object.entries(params).filter(
+      ([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length),
+    ),
   );
 
 export const ticketsApi = baseApi.injectEndpoints({
@@ -37,8 +39,7 @@ export const ticketsApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           dispatch(ticketsApi.util.upsertQueryData('getTicket', id, data));
-        } catch {
-        }
+        } catch {}
       },
       invalidatesTags: [{ type: 'Ticket', id: 'LIST' }, 'Stats', 'Analytics'],
     }),
@@ -49,8 +50,7 @@ export const ticketsApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           dispatch(ticketsApi.util.upsertQueryData('getTicket', id, data));
-        } catch {
-        }
+        } catch {}
       },
       invalidatesTags: [{ type: 'Ticket', id: 'LIST' }, 'Stats', 'Agents', 'Analytics'],
     }),
@@ -65,7 +65,10 @@ export const ticketsApi = baseApi.injectEndpoints({
     }),
 
     getMessages: build.query({
-      query: ({ ticketId, before, limit = 50 }) => ({ url: `/tickets/${ticketId}/messages`, params: cleanParams({ before, limit }) }),
+      query: ({ ticketId, before, limit = 50 }) => ({
+        url: `/tickets/${ticketId}/messages`,
+        params: cleanParams({ before, limit }),
+      }),
       transformResponse: unwrap,
       providesTags: (_r, _e, { ticketId }) => [{ type: 'Messages', id: ticketId }],
     }),
@@ -76,8 +79,7 @@ export const ticketsApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           dispatch(appendMessage(ticketId, data));
-        } catch {
-        }
+        } catch {}
       },
     }),
 
@@ -88,8 +90,7 @@ export const ticketsApi = baseApi.injectEndpoints({
         try {
           const { data } = await queryFulfilled;
           dispatch(ticketsApi.util.upsertQueryData('getTicket', id, data));
-        } catch {
-        }
+        } catch {}
       },
     }),
     suggestReply: build.mutation({

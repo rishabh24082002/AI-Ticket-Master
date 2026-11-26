@@ -12,12 +12,25 @@ function SentimentMeter({ score }) {
   const pct = ((score + 1) / 2) * 100;
   return (
     <div>
-      <div className="relative h-2 rounded-full bg-gradient-to-r from-red-300 via-slate-200 to-blue-300" role="meter" aria-valuemin={-1} aria-valuemax={1} aria-valuenow={score} aria-label="Sentiment score">
-        <span className="absolute top-1/2 h-4 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-800 ring-2 ring-white" style={{ left: `${pct}%` }} />
+      <div
+        className="relative h-2 rounded-full bg-gradient-to-r from-red-300 via-slate-200 to-blue-300"
+        role="meter"
+        aria-valuemin={-1}
+        aria-valuemax={1}
+        aria-valuenow={score}
+        aria-label="Sentiment score"
+      >
+        <span
+          className="absolute top-1/2 h-4 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-800 ring-2 ring-white"
+          style={{ left: `${pct}%` }}
+        />
       </div>
       <div className="mt-1 flex justify-between text-[11px] text-slate-500">
         <span>Negative</span>
-        <span className="tabular font-medium text-slate-700">{score > 0 ? '+' : ''}{score.toFixed(2)}</span>
+        <span className="tabular font-medium text-slate-700">
+          {score > 0 ? '+' : ''}
+          {score.toFixed(2)}
+        </span>
         <span>Positive</span>
       </div>
     </div>
@@ -47,7 +60,8 @@ export function AIInsightsPanel({ ticket, canManage }) {
     }
   };
 
-  const providerLabel = ai.provider === 'claude' ? `Claude${ai.model ? ` · ${ai.model}` : ''}` : 'Built-in heuristic engine';
+  const providerLabel =
+    ai.provider === 'claude' ? `Claude${ai.model ? ` · ${ai.model}` : ''}` : 'Built-in heuristic engine';
 
   return (
     <Card>
@@ -59,7 +73,14 @@ export function AIInsightsPanel({ ticket, canManage }) {
         }
         subtitle={ai.analyzedAt ? `${providerLabel} · ${timeAgo(ai.analyzedAt)}` : undefined}
         action={
-          <Button variant="ghost" size="sm" icon={RefreshCw} loading={isLoading} onClick={refresh} title="Re-analyze including the conversation">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={RefreshCw}
+            loading={isLoading}
+            onClick={refresh}
+            title="Re-analyze including the conversation"
+          >
             Re-analyze
           </Button>
         }
@@ -71,7 +92,9 @@ export function AIInsightsPanel({ ticket, canManage }) {
           </p>
         )}
         {ai.status === 'failed' && <p className="text-red-600">Analysis failed. Try re-analyzing.</p>}
-        {ai.status === 'disabled' && <p className="text-slate-500">AI analysis is disabled on this server.</p>}
+        {ai.status === 'disabled' && (
+          <p className="text-slate-500">AI analysis is disabled on this server.</p>
+        )}
 
         {ai.status === 'completed' && (
           <>
@@ -94,7 +117,12 @@ export function AIInsightsPanel({ ticket, canManage }) {
                 <dd className="flex flex-wrap items-center gap-2">
                   <PriorityBadge priority={ai.suggestedPriority} />
                   {canManage && ai.suggestedPriority && ai.suggestedPriority !== ticket.priority && (
-                    <button type="button" disabled={applying} className="text-xs font-medium text-brand-700 hover:underline" onClick={() => apply('priority', ai.suggestedPriority)}>
+                    <button
+                      type="button"
+                      disabled={applying}
+                      className="text-xs font-medium text-brand-700 hover:underline"
+                      onClick={() => apply('priority', ai.suggestedPriority)}
+                    >
                       Apply
                     </button>
                   )}
@@ -105,7 +133,12 @@ export function AIInsightsPanel({ ticket, canManage }) {
                 <dd className="flex flex-wrap items-center gap-2">
                   <CategoryBadge category={ai.suggestedCategory} />
                   {canManage && ai.suggestedCategory && ai.suggestedCategory !== ticket.category && (
-                    <button type="button" disabled={applying} className="text-xs font-medium text-brand-700 hover:underline" onClick={() => apply('category', ai.suggestedCategory)}>
+                    <button
+                      type="button"
+                      disabled={applying}
+                      className="text-xs font-medium text-brand-700 hover:underline"
+                      onClick={() => apply('category', ai.suggestedCategory)}
+                    >
                       Apply
                     </button>
                   )}
@@ -114,7 +147,9 @@ export function AIInsightsPanel({ ticket, canManage }) {
             </dl>
             {ai.keywords?.length > 0 && (
               <div>
-                <h3 className="mb-1.5 text-xs font-medium tracking-wide text-slate-500 uppercase">Keywords</h3>
+                <h3 className="mb-1.5 text-xs font-medium tracking-wide text-slate-500 uppercase">
+                  Keywords
+                </h3>
                 <div className="flex flex-wrap gap-1.5">
                   {ai.keywords.map((k) => (
                     <span key={k} className="rounded-md bg-violet-50 px-2 py-0.5 text-xs text-violet-700">

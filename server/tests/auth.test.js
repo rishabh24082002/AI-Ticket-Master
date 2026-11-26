@@ -14,7 +14,11 @@ describe('POST /api/auth/register', () => {
       .send({ name: 'Jane Doe', email: 'JANE@Example.com', password: 'Secret123' });
 
     expect(res.status).toBe(201);
-    expect(res.body.data.user).toMatchObject({ name: 'Jane Doe', email: 'jane@example.com', role: 'customer' });
+    expect(res.body.data.user).toMatchObject({
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+      role: 'customer',
+    });
     expect(res.body.data.user.password).toBeUndefined();
     expect(res.body.data.accessToken).toBeTypeOf('string');
     const cookie = res.headers['set-cookie'].find((c) => c.startsWith('sid_refresh='));
@@ -49,7 +53,9 @@ describe('POST /api/auth/login', () => {
   it('returns the same generic error for unknown email and wrong password', async () => {
     const { user } = await createUser('customer');
     const wrongPw = await api().post('/api/auth/login').send({ email: user.email, password: 'Wrong1234' });
-    const unknown = await api().post('/api/auth/login').send({ email: 'ghost@test.dev', password: 'Wrong1234' });
+    const unknown = await api()
+      .post('/api/auth/login')
+      .send({ email: 'ghost@test.dev', password: 'Wrong1234' });
     expect(wrongPw.status).toBe(401);
     expect(unknown.status).toBe(401);
     expect(wrongPw.body.message).toBe(unknown.body.message);
@@ -65,7 +71,9 @@ describe('POST /api/auth/login', () => {
 
   it('is not vulnerable to NoSQL operator injection', async () => {
     await createUser('admin');
-    const res = await api().post('/api/auth/login').send({ email: { $ne: null }, password: { $ne: null } });
+    const res = await api()
+      .post('/api/auth/login')
+      .send({ email: { $ne: null }, password: { $ne: null } });
     expect(res.status).toBe(400);
   });
 });
@@ -88,7 +96,10 @@ describe('protected routes & tokens', () => {
     const noHeader = await api().post('/api/auth/refresh').set('Cookie', c);
     expect(noHeader.status).toBe(403);
 
-    const res = await api().post('/api/auth/refresh').set('Cookie', c).set('X-Requested-With', 'XMLHttpRequest');
+    const res = await api()
+      .post('/api/auth/refresh')
+      .set('Cookie', c)
+      .set('X-Requested-With', 'XMLHttpRequest');
     expect(res.status).toBe(200);
     expect(res.body.data.accessToken).toBeTypeOf('string');
     expect(cookieValue(res.headers['set-cookie'])).toBeDefined();
@@ -98,19 +109,31 @@ describe('protected routes & tokens', () => {
     const { token, cookie } = await createUser('customer');
     const c = cookieValue(cookie);
     expect((await api().post('/api/auth/logout').set(auth(token))).status).toBe(200);
-    const res = await api().post('/api/auth/refresh').set('Cookie', c).set('X-Requested-With', 'XMLHttpRequest');
+    const res = await api()
+      .post('/api/auth/refresh')
+      .set('Cookie', c)
+      .set('X-Requested-With', 'XMLHttpRequest');
     expect(res.status).toBe(401);
   });
 
   it('change-password verifies the current password and revokes old sessions', async () => {
     const { token, cookie, password, user } = await createUser('customer');
-    const bad = await api().post('/api/auth/change-password').set(auth(token)).send({ currentPassword: 'nope', newPassword: 'NewPass123' });
+    const bad = await api()
+      .post('/api/auth/change-password')
+      .set(auth(token))
+      .send({ currentPassword: 'nope', newPassword: 'NewPass123' });
     expect(bad.status).toBe(400);
 
-    const good = await api().post('/api/auth/change-password').set(auth(token)).send({ currentPassword: password, newPassword: 'NewPass123' });
+    const good = await api()
+      .post('/api/auth/change-password')
+      .set(auth(token))
+      .send({ currentPassword: password, newPassword: 'NewPass123' });
     expect(good.status).toBe(200);
 
-    const oldRefresh = await api().post('/api/auth/refresh').set('Cookie', cookieValue(cookie)).set('X-Requested-With', 'XMLHttpRequest');
+    const oldRefresh = await api()
+      .post('/api/auth/refresh')
+      .set('Cookie', cookieValue(cookie))
+      .set('X-Requested-With', 'XMLHttpRequest');
     expect(oldRefresh.status).toBe(401);
     const relogin = await api().post('/api/auth/login').send({ email: user.email, password: 'NewPass123' });
     expect(relogin.status).toBe(200);

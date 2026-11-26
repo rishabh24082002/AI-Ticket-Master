@@ -42,7 +42,10 @@ export const Input = forwardRef(function Input({ label, error, hint, className, 
   );
 });
 
-export const Textarea = forwardRef(function Textarea({ label, error, hint, className, rows = 4, ...props }, ref) {
+export const Textarea = forwardRef(function Textarea(
+  { label, error, hint, className, rows = 4, ...props },
+  ref,
+) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} error={error} hint={hint} className={className}>
@@ -59,11 +62,20 @@ export const Textarea = forwardRef(function Textarea({ label, error, hint, class
   );
 });
 
-export const Select = forwardRef(function Select({ label, error, hint, className, options, placeholder, ...props }, ref) {
+export const Select = forwardRef(function Select(
+  { label, error, hint, className, options, placeholder, ...props },
+  ref,
+) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} error={error} hint={hint} className={className}>
-      <select ref={ref} id={id} className={clsx(base, 'h-10 pr-8', error ? bad : ok)} aria-invalid={!!error || undefined} {...props}>
+      <select
+        ref={ref}
+        id={id}
+        className={clsx(base, 'h-10 pr-8', error ? bad : ok)}
+        aria-invalid={!!error || undefined}
+        {...props}
+      >
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>

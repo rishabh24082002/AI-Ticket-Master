@@ -19,7 +19,10 @@ export const registerSchema = z
     password,
     confirmPassword: z.string(),
   })
-  .refine((d) => d.password === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] });
+  .refine((d) => d.password === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 export const ticketSchema = z.object({
   subject: z.string().trim().min(5, 'Subject must be at least 5 characters').max(200),
@@ -35,7 +38,9 @@ export const userSchema = z.object({
   role: z.enum(['admin', 'agent', 'customer']),
 });
 
-export const profileSchema = z.object({ name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80) });
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80),
+});
 
 export const passwordSchema = z
   .object({
@@ -43,4 +48,7 @@ export const passwordSchema = z
     newPassword: password,
     confirmPassword: z.string(),
   })
-  .refine((d) => d.newPassword === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] });
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });

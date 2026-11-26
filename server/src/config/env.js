@@ -1,9 +1,7 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-const bool = z
-  .union([z.boolean(), z.string()])
-  .transform((v) => v === true || v === 'true' || v === '1');
+const bool = z.union([z.boolean(), z.string()]).transform((v) => v === true || v === 'true' || v === '1');
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
@@ -69,7 +67,9 @@ export const config = {
     secure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
     sameSite: env.COOKIE_SAMESITE,
   },
-  clientUrls: env.CLIENT_URL.split(',').map((s) => s.trim()).filter(Boolean),
+  clientUrls: env.CLIENT_URL.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
   serveClient: env.SERVE_CLIENT,
   ai: {
     enabled: env.AI_ENABLED,

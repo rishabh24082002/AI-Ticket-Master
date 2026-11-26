@@ -47,11 +47,16 @@ export async function listAssignableAgents() {
     { $group: { _id: '$assignedTo', count: { $sum: 1 } } },
   ]);
   const loadOf = new Map(loads.map((l) => [l._id.toString(), l.count]));
-  return agents.map((a) => ({ ...a, id: a._id.toString(), activeTickets: loadOf.get(a._id.toString()) ?? 0 }));
+  return agents.map((a) => ({
+    ...a,
+    id: a._id.toString(),
+    activeTickets: loadOf.get(a._id.toString()) ?? 0,
+  }));
 }
 
 export async function createUser(data) {
-  if (await User.exists({ email: data.email })) throw ApiError.conflict('An account with this email already exists');
+  if (await User.exists({ email: data.email }))
+    throw ApiError.conflict('An account with this email already exists');
   const user = await User.create(data);
   return user.toJSON();
 }
@@ -63,7 +68,7 @@ export async function getUser(id) {
 }
 
 export async function updateUser(actor, id, data) {
-  if (actor.id === id && (data.role && data.role !== ROLES.ADMIN || data.isActive === false)) {
+  if (actor.id === id && ((data.role && data.role !== ROLES.ADMIN) || data.isActive === false)) {
     throw ApiError.badRequest('You cannot demote or deactivate your own account');
   }
   const user = await User.findById(id).select('+tokenVersion');
@@ -74,8 +79,11 @@ export async function updateUser(actor, id, data) {
   if (roleChanged || data.isActive === false) user.tokenVersion += 1;
   await user.save();
 
-  if ((data.isActive === false || (roleChanged && user.role === ROLES.CUSTOMER))) {
-    await Ticket.updateMany({ assignedTo: user._id, status: { $in: ACTIVE_STATUSES } }, { $set: { assignedTo: null } });
+  if (data.isActive === false || (roleChanged && user.role === ROLES.CUSTOMER)) {
+    await Ticket.updateMany(
+      { assignedTo: user._id, status: { $in: ACTIVE_STATUSES } },
+      { $set: { assignedTo: null } },
+    );
   }
   return user.toJSON();
 }

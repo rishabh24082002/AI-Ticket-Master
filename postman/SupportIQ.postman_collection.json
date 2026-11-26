@@ -72,9 +72,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -83,12 +81,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/health",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "health"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
             },
             "description": "Liveness + database connectivity.",
             "auth": {
@@ -129,13 +123,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded admin account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -180,13 +169,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded agent account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -231,13 +215,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded customer account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -282,13 +261,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
             },
             "description": "Public sign-up always creates a **customer** (a `role` field is ignored). Password: 8+ chars with a letter and a number.",
             "body": {
@@ -312,9 +286,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -323,13 +295,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "me"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
             }
           }
         },
@@ -340,9 +307,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -356,13 +321,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "me"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
             },
             "body": {
               "mode": "raw",
@@ -403,13 +363,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/refresh",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "refresh"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh"]
             },
             "description": "Uses the httpOnly `sid_refresh` cookie from login and rotates it. Requires the `X-Requested-With: XMLHttpRequest` header (CSRF defence).",
             "auth": {
@@ -445,13 +400,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/change-password",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "change-password"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "change-password"]
             },
             "description": "Revokes all other sessions. Run after *Register customer* (uses its password).",
             "body": {
@@ -472,9 +422,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -483,13 +431,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/auth/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "logout"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
             },
             "description": "Revokes all refresh tokens of the user and clears the cookie."
           }
@@ -528,13 +471,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded customer account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -577,12 +515,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"]
             },
             "description": "Category/priority are optional - AI triage fills them in asynchronously (result pushed over Socket.IO as `ticket:updated`).",
             "body": {
@@ -603,9 +537,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -614,12 +546,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"]
             }
           }
         },
@@ -630,9 +558,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -641,13 +567,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets/stats",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "stats"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "stats"]
             }
           }
         },
@@ -658,9 +579,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
-                ]
+                "exec": ["pm.test('status is 403', () => pm.response.to.have.status(403));"]
               }
             }
           ],
@@ -674,13 +593,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}"]
             },
             "body": {
               "mode": "raw",
@@ -721,13 +635,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded admin account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -751,9 +660,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -762,12 +669,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets?search=charged&status=open,in_progress&priority=high,urgent&sortBy=priority&order=desc&page=1&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"],
               "query": [
                 {
                   "key": "search",
@@ -809,9 +712,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -820,12 +721,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets?overdue=true&sortBy=slaDue&order=asc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"],
               "query": [
                 {
                   "key": "overdue",
@@ -862,13 +759,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}"]
             }
           }
         },
@@ -879,9 +771,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -895,14 +785,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/assign",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "assign"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "assign"]
             },
             "body": {
               "mode": "raw",
@@ -922,9 +806,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -938,13 +820,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}"]
             },
             "description": "Priority changes recompute SLA deadlines. Concurrent edits return 409 (optimistic concurrency).",
             "body": {
@@ -965,9 +842,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -981,14 +856,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/assign",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "assign"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "assign"]
             },
             "body": {
               "mode": "raw",
@@ -1029,13 +898,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded agent account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -1059,9 +923,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1070,12 +932,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets?assignedTo=unassigned&sortBy=slaDue&order=asc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"],
               "query": [
                 {
                   "key": "assignedTo",
@@ -1100,9 +958,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1116,14 +972,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/assign",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "assign"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "assign"]
             },
             "description": "Agents can only claim unassigned tickets (or release their own with `agentId: null`).",
             "body": {
@@ -1144,9 +994,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1160,13 +1008,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}"]
             },
             "body": {
               "mode": "raw",
@@ -1207,13 +1050,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded customer account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -1237,9 +1075,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1253,14 +1089,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/rating",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "rating"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "rating"]
             },
             "body": {
               "mode": "raw",
@@ -1280,9 +1110,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1296,13 +1124,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}"]
             },
             "body": {
               "mode": "raw",
@@ -1322,9 +1145,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1338,13 +1159,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}"]
             },
             "body": {
               "mode": "raw",
@@ -1391,13 +1207,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded customer account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -1421,9 +1232,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 201', () => pm.response.to.have.status(201));"
-                ]
+                "exec": ["pm.test('status is 201', () => pm.response.to.have.status(201));"]
               }
             }
           ],
@@ -1437,14 +1246,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/messages",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "messages"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "messages"]
             },
             "body": {
               "mode": "raw",
@@ -1485,13 +1288,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded admin account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -1515,9 +1313,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 201', () => pm.response.to.have.status(201));"
-                ]
+                "exec": ["pm.test('status is 201', () => pm.response.to.have.status(201));"]
               }
             }
           ],
@@ -1531,14 +1327,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/messages",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "messages"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "messages"]
             },
             "body": {
               "mode": "raw",
@@ -1558,9 +1348,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 201', () => pm.response.to.have.status(201));"
-                ]
+                "exec": ["pm.test('status is 201', () => pm.response.to.have.status(201));"]
               }
             }
           ],
@@ -1574,14 +1362,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/messages",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "messages"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "messages"]
             },
             "body": {
               "mode": "raw",
@@ -1601,9 +1383,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1612,14 +1392,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/messages?limit=50",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "messages"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "messages"],
               "query": [
                 {
                   "key": "limit",
@@ -1664,13 +1438,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded admin account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -1694,9 +1463,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1705,14 +1472,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets/ai/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "ai",
-                "status"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "ai", "status"]
             }
           }
         },
@@ -1723,9 +1484,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1734,15 +1493,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/ai/analyze",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "ai",
-                "analyze"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "ai", "analyze"]
             }
           }
         },
@@ -1753,9 +1505,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1764,15 +1514,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets/{{ticketId}}/ai/suggest-reply",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets",
-                "{{ticketId}}",
-                "ai",
-                "suggest-reply"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "{{ticketId}}", "ai", "suggest-reply"]
             }
           }
         }
@@ -1809,13 +1552,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded admin account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -1839,9 +1577,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1850,12 +1586,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users?role=agent&isActive=true&search=&sortBy=name&order=asc&page=1&limit=10",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["users"],
               "query": [
                 {
                   "key": "role",
@@ -1896,9 +1628,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1907,13 +1637,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users/agents",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "agents"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "agents"]
             }
           }
         },
@@ -1941,12 +1666,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
             },
             "body": {
               "mode": "raw",
@@ -1966,9 +1687,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -1977,13 +1696,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users/{{newUserId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{newUserId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{newUserId}}"]
             }
           }
         },
@@ -1994,9 +1708,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -2010,13 +1722,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/users/{{newUserId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{newUserId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{newUserId}}"]
             },
             "description": "Deactivation revokes sessions and returns the agent’s active tickets to the queue.",
             "body": {
@@ -2037,9 +1744,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -2048,13 +1753,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users/{{newUserId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users",
-                "{{newUserId}}"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{newUserId}}"]
             }
           }
         },
@@ -2086,13 +1786,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded customer account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -2116,9 +1811,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
-                ]
+                "exec": ["pm.test('status is 403', () => pm.response.to.have.status(403));"]
               }
             }
           ],
@@ -2127,12 +1820,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "users"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["users"]
             }
           }
         }
@@ -2169,13 +1858,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "description": "Logs in as the seeded admin account and stores the access token in {{accessToken}}. The refresh token is set as an httpOnly cookie (Postman keeps it automatically).",
             "body": {
@@ -2199,9 +1883,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 2xx', () => pm.response.to.be.success);"
-                ]
+                "exec": ["pm.test('status is 2xx', () => pm.response.to.be.success);"]
               }
             }
           ],
@@ -2210,13 +1892,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/analytics/overview?days=30",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "analytics",
-                "overview"
-              ],
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics", "overview"],
               "query": [
                 {
                   "key": "days",
@@ -2239,9 +1916,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 400', () => pm.response.to.have.status(400));"
-                ]
+                "exec": ["pm.test('status is 400', () => pm.response.to.have.status(400));"]
               }
             }
           ],
@@ -2255,13 +1930,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "register"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
             },
             "body": {
               "mode": "raw",
@@ -2284,9 +1954,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 401', () => pm.response.to.have.status(401));"
-                ]
+                "exec": ["pm.test('status is 401', () => pm.response.to.have.status(401));"]
               }
             }
           ],
@@ -2295,12 +1963,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/tickets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "tickets"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets"]
             },
             "auth": {
               "type": "noauth"
@@ -2314,9 +1978,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 400', () => pm.response.to.have.status(400));"
-                ]
+                "exec": ["pm.test('status is 400', () => pm.response.to.have.status(400));"]
               }
             }
           ],
@@ -2330,13 +1992,8 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "auth",
-                "login"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
             },
             "body": {
               "mode": "raw",
@@ -2359,9 +2016,7 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 404', () => pm.response.to.have.status(404));"
-                ]
+                "exec": ["pm.test('status is 404', () => pm.response.to.have.status(404));"]
               }
             }
           ],
@@ -2370,12 +2025,8 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/does-not-exist",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "does-not-exist"
-              ]
+              "host": ["{{baseUrl}}"],
+              "path": ["does-not-exist"]
             },
             "auth": {
               "type": "noauth"

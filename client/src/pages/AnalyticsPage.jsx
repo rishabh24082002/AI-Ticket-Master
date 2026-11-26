@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { Bot, CheckCircle2, Clock, Inbox, Smile, Target, Timer, TrendingDown, TrendingUp } from 'lucide-react';
+import {
+  Bot,
+  CheckCircle2,
+  Clock,
+  Inbox,
+  Smile,
+  Target,
+  Timer,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
 import { useGetOverviewQuery } from '../services/analyticsApi';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
@@ -18,12 +28,17 @@ const RANGES = [
   { days: 90, label: '90 days' },
 ];
 
-const toRows = (options, map) => options.map((o) => ({ key: o.value, label: o.label, value: map?.[o.value] ?? 0 }));
+const toRows = (options, map) =>
+  options.map((o) => ({ key: o.value, label: o.label, value: map?.[o.value] ?? 0 }));
 const pct = (v) => (v == null ? '-' : `${v}%`);
 
 function RangePicker({ value, onChange }) {
   return (
-    <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5" role="group" aria-label="Date range">
+    <div
+      className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5"
+      role="group"
+      aria-label="Date range"
+    >
       {RANGES.map((r) => (
         <button
           key={r.days}
@@ -75,20 +90,64 @@ export default function AnalyticsPage() {
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatCard label={`Created (${days}d)`} value={k.createdInRange} hint={`${k.totalTickets} tickets all-time`} icon={Inbox} tone="blue" />
-            <StatCard label={`Resolved (${days}d)`} value={k.resolvedInRange} hint="Tickets closed out in this period" icon={CheckCircle2} tone="green" />
+            <StatCard
+              label={`Created (${days}d)`}
+              value={k.createdInRange}
+              hint={`${k.totalTickets} tickets all-time`}
+              icon={Inbox}
+              tone="blue"
+            />
+            <StatCard
+              label={`Resolved (${days}d)`}
+              value={k.resolvedInRange}
+              hint="Tickets closed out in this period"
+              icon={CheckCircle2}
+              tone="green"
+            />
             <StatCard
               label="Net backlog change"
               value={`${k.createdInRange - k.resolvedInRange > 0 ? '+' : ''}${k.createdInRange - k.resolvedInRange}`}
-              hint={k.createdInRange > k.resolvedInRange ? 'Backlog growing: more created than resolved' : 'Backlog shrinking or steady'}
+              hint={
+                k.createdInRange > k.resolvedInRange
+                  ? 'Backlog growing: more created than resolved'
+                  : 'Backlog shrinking or steady'
+              }
               icon={k.createdInRange > k.resolvedInRange ? TrendingUp : TrendingDown}
               tone={k.createdInRange > k.resolvedInRange ? 'amber' : 'green'}
             />
-            <StatCard label="Resolution SLA met" value={pct(k.resolutionSlaRate)} hint={`First response SLA met: ${pct(k.firstResponseSlaRate)}`} icon={Target} tone="violet" />
-            <StatCard label="Avg first response" value={formatHours(k.avgFirstResponseHours)} hint="Time until the first staff reply" icon={Clock} />
-            <StatCard label="Avg resolution time" value={formatHours(k.avgResolutionHours)} hint="Created to resolved" icon={Timer} />
-            <StatCard label="Customer satisfaction" value={k.csat ? `${k.csat.toFixed(1)} / 5` : '-'} hint={`${k.ratingsCount} ratings`} icon={Smile} tone="violet" />
-            <StatCard label="AI-assisted replies" value={k.aiAssistedReplies} hint={`AI triage: ${data.aiProviders.claude} Claude · ${data.aiProviders.heuristic} heuristic`} icon={Bot} tone="violet" />
+            <StatCard
+              label="Resolution SLA met"
+              value={pct(k.resolutionSlaRate)}
+              hint={`First response SLA met: ${pct(k.firstResponseSlaRate)}`}
+              icon={Target}
+              tone="violet"
+            />
+            <StatCard
+              label="Avg first response"
+              value={formatHours(k.avgFirstResponseHours)}
+              hint="Time until the first staff reply"
+              icon={Clock}
+            />
+            <StatCard
+              label="Avg resolution time"
+              value={formatHours(k.avgResolutionHours)}
+              hint="Created to resolved"
+              icon={Timer}
+            />
+            <StatCard
+              label="Customer satisfaction"
+              value={k.csat ? `${k.csat.toFixed(1)} / 5` : '-'}
+              hint={`${k.ratingsCount} ratings`}
+              icon={Smile}
+              tone="violet"
+            />
+            <StatCard
+              label="AI-assisted replies"
+              value={k.aiAssistedReplies}
+              hint={`AI triage: ${data.aiProviders.claude} Claude · ${data.aiProviders.heuristic} heuristic`}
+              icon={Bot}
+              tone="violet"
+            />
           </div>
 
           <Card>
@@ -127,7 +186,10 @@ export default function AnalyticsPage() {
               </CardBody>
             </Card>
             <Card className="lg:col-span-2">
-              <CardHeader title="Agent performance" subtitle={`Resolved in the last ${days} days · current workload`} />
+              <CardHeader
+                title="Agent performance"
+                subtitle={`Resolved in the last ${days} days · current workload`}
+              />
               <CardBody>
                 <AgentPerformanceTable agents={data.agentPerformance} />
               </CardBody>

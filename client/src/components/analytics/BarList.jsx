@@ -10,7 +10,12 @@ export function BarList({ data, ranked = false, emptyLabel = 'No data in this pe
       {rows.map((r) => {
         const share = total ? Math.round((r.value / total) * 100) : 0;
         return (
-          <li key={r.key} className="group relative" tabIndex={0} aria-label={`${r.label}: ${r.value} (${share}%)`}>
+          <li
+            key={r.key}
+            className="group relative"
+            tabIndex={0}
+            aria-label={`${r.label}: ${r.value} (${share}%)`}
+          >
             <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
               <span className="truncate text-slate-700">{r.label}</span>
               <span className="tabular font-medium text-slate-900">

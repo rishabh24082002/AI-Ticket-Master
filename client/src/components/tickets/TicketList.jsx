@@ -60,12 +60,26 @@ export function TicketList({ tickets, showCustomer, showAI }) {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-medium tracking-wide text-slate-500 uppercase">
             <tr>
-              <th scope="col" className="px-4 py-3">Ticket</th>
-              <th scope="col" className="px-4 py-3">Status</th>
-              <th scope="col" className="px-4 py-3">Priority</th>
-              {showCustomer && <th scope="col" className="px-4 py-3">Customer</th>}
-              <th scope="col" className="px-4 py-3">Assignee</th>
-              <th scope="col" className="px-4 py-3 text-right">Updated</th>
+              <th scope="col" className="px-4 py-3">
+                Ticket
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Status
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Priority
+              </th>
+              {showCustomer && (
+                <th scope="col" className="px-4 py-3">
+                  Customer
+                </th>
+              )}
+              <th scope="col" className="px-4 py-3">
+                Assignee
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Updated
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -81,11 +95,18 @@ export function TicketList({ tickets, showCustomer, showAI }) {
                     <CategoryBadge category={t.category} />
                     {t.isOverdue && <OverdueBadge />}
                   </div>
-                  <Link to={`/tickets/${t._id}`} className="mt-1 block truncate font-medium text-slate-900 hover:text-brand-700" onClick={(e) => e.stopPropagation()}>
+                  <Link
+                    to={`/tickets/${t._id}`}
+                    className="mt-1 block truncate font-medium text-slate-900 hover:text-brand-700"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     {t.subject}
                   </Link>
                   {showAI && t.ai?.summary ? (
-                    <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500" title={t.ai.summary}>
+                    <p
+                      className="mt-0.5 flex items-center gap-1 truncate text-xs text-slate-500"
+                      title={t.ai.summary}
+                    >
                       <Sparkles className="h-3 w-3 shrink-0 text-violet-500" aria-label="AI summary" />
                       {t.ai.summary}
                     </p>

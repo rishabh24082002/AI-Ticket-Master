@@ -32,7 +32,17 @@ function ListSkeleton() {
   );
 }
 
-function AttentionList({ title, subtitle, icon: Icon, iconClass, query, viewAllTo, emptyTitle, renderMeta, action }) {
+function AttentionList({
+  title,
+  subtitle,
+  icon: Icon,
+  iconClass,
+  query,
+  viewAllTo,
+  emptyTitle,
+  renderMeta,
+  action,
+}) {
   const { data, isLoading, error, refetch } = useGetTicketsQuery(query);
 
   return (
@@ -41,12 +51,19 @@ function AttentionList({ title, subtitle, icon: Icon, iconClass, query, viewAllT
         title={
           <span className="flex items-center gap-2">
             <Icon className={`h-4 w-4 ${iconClass}`} aria-hidden /> {title}
-            {data && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 tabular">{data.pagination.total}</span>}
+            {data && (
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 tabular">
+                {data.pagination.total}
+              </span>
+            )}
           </span>
         }
         subtitle={subtitle}
         action={
-          <Link to={viewAllTo} className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline">
+          <Link
+            to={viewAllTo}
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:underline"
+          >
             View all <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         }
@@ -62,7 +79,10 @@ function AttentionList({ title, subtitle, icon: Icon, iconClass, query, viewAllT
           {data.items.map((t) => (
             <li key={t._id} className="flex items-center gap-3 px-5 py-3">
               <div className="min-w-0 flex-1">
-                <Link to={`/tickets/${t._id}`} className="block truncate text-sm font-medium text-slate-900 hover:text-brand-700">
+                <Link
+                  to={`/tickets/${t._id}`}
+                  className="block truncate text-sm font-medium text-slate-900 hover:text-brand-700"
+                >
                   <span className="mr-2 text-xs font-normal text-slate-500">{t.ticketNumber}</span>
                   {t.subject}
                 </Link>
@@ -91,7 +111,14 @@ function AutoAssignButton({ ticket }) {
     }
   };
   return (
-    <Button variant="secondary" size="sm" icon={Shuffle} loading={isLoading} onClick={run} title="Assign to the least busy agent">
+    <Button
+      variant="secondary"
+      size="sm"
+      icon={Shuffle}
+      loading={isLoading}
+      onClick={run}
+      title="Assign to the least busy agent"
+    >
       <span className="hidden sm:inline">Auto-assign</span>
     </Button>
   );
@@ -132,9 +159,14 @@ function TeamCard() {
                 <p className="truncate text-sm font-medium text-slate-900">{a.name}</p>
                 <div className="mt-1 flex items-center gap-2">
                   <div className="h-1.5 flex-1 rounded-r bg-slate-100" aria-hidden>
-                    <div className="h-1.5 rounded-r bg-series-1" style={{ width: `${(a.activeTickets / max) * 100}%` }} />
+                    <div
+                      className="h-1.5 rounded-r bg-series-1"
+                      style={{ width: `${(a.activeTickets / max) * 100}%` }}
+                    />
                   </div>
-                  <span className="w-16 text-right text-xs text-slate-500 tabular">{a.activeTickets} active</span>
+                  <span className="w-16 text-right text-xs text-slate-500 tabular">
+                    {a.activeTickets} active
+                  </span>
                 </div>
               </div>
             </li>
@@ -165,11 +197,46 @@ export default function AdminDashboard() {
       />
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <StatCard label="Active tickets" value={s?.active} hint={`${s?.byStatus?.waiting_on_customer ?? 0} waiting on customer`} icon={Inbox} tone="blue" to={`/tickets?status=${ACTIVE}`} />
-        <StatCard label="Unassigned" value={s?.unassigned} hint="Need an owner" icon={UserX} tone="amber" to={`/tickets?assignedTo=unassigned&status=${ACTIVE}`} />
-        <StatCard label="Overdue (SLA)" value={s?.overdue} hint="Past resolution target" icon={AlertTriangle} tone="red" to="/tickets?overdue=true&sortBy=slaDue&order=asc" />
-        <StatCard label="Urgent open" value={s?.byPriority?.urgent ?? 0} hint={`${s?.byPriority?.high ?? 0} high priority`} icon={Flame} tone="red" to={`/tickets?priority=urgent&status=${ACTIVE}`} />
-        <StatCard label="New today" value={today?.pagination.total} hint="Created since midnight" icon={Sparkles} tone="violet" to={`/tickets?from=${encodeURIComponent(startOfToday())}`} />
+        <StatCard
+          label="Active tickets"
+          value={s?.active}
+          hint={`${s?.byStatus?.waiting_on_customer ?? 0} waiting on customer`}
+          icon={Inbox}
+          tone="blue"
+          to={`/tickets?status=${ACTIVE}`}
+        />
+        <StatCard
+          label="Unassigned"
+          value={s?.unassigned}
+          hint="Need an owner"
+          icon={UserX}
+          tone="amber"
+          to={`/tickets?assignedTo=unassigned&status=${ACTIVE}`}
+        />
+        <StatCard
+          label="Overdue (SLA)"
+          value={s?.overdue}
+          hint="Past resolution target"
+          icon={AlertTriangle}
+          tone="red"
+          to="/tickets?overdue=true&sortBy=slaDue&order=asc"
+        />
+        <StatCard
+          label="Urgent open"
+          value={s?.byPriority?.urgent ?? 0}
+          hint={`${s?.byPriority?.high ?? 0} high priority`}
+          icon={Flame}
+          tone="red"
+          to={`/tickets?priority=urgent&status=${ACTIVE}`}
+        />
+        <StatCard
+          label="New today"
+          value={today?.pagination.total}
+          hint="Created since midnight"
+          icon={Sparkles}
+          tone="violet"
+          to={`/tickets?from=${encodeURIComponent(startOfToday())}`}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -182,7 +249,15 @@ export default function AdminDashboard() {
             query={{ assignedTo: 'unassigned', status: ACTIVE, sortBy: 'slaDue', order: 'asc', limit: 5 }}
             viewAllTo={`/tickets?assignedTo=unassigned&status=${ACTIVE}&sortBy=slaDue&order=asc`}
             emptyTitle="Every ticket has an owner 🎉"
-            renderMeta={(t) => <span>{t.isOverdue ? <span className="font-medium text-red-600">SLA breached</span> : `due ${timeAgo(t.sla?.resolutionDue)}`}</span>}
+            renderMeta={(t) => (
+              <span>
+                {t.isOverdue ? (
+                  <span className="font-medium text-red-600">SLA breached</span>
+                ) : (
+                  `due ${timeAgo(t.sla?.resolutionDue)}`
+                )}
+              </span>
+            )}
             action={(t) => <AutoAssignButton ticket={t} />}
           />
           <AttentionList
@@ -195,7 +270,8 @@ export default function AdminDashboard() {
             emptyTitle="No SLA breaches - nice work"
             renderMeta={(t) => (
               <span>
-                {t.assignedTo ? t.assignedTo.name : <span className="text-amber-700">unassigned</span>} · due {timeAgo(t.sla?.resolutionDue)}
+                {t.assignedTo ? t.assignedTo.name : <span className="text-amber-700">unassigned</span>} · due{' '}
+                {timeAgo(t.sla?.resolutionDue)}
               </span>
             )}
           />

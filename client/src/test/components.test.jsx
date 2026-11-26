@@ -43,7 +43,12 @@ describe('FilterSelect', () => {
 describe('Pagination', () => {
   it('shows the range and calls back with the next page', async () => {
     const onPageChange = vi.fn();
-    render(<Pagination pagination={{ page: 2, totalPages: 5, total: 47, limit: 10 }} onPageChange={onPageChange} />);
+    render(
+      <Pagination
+        pagination={{ page: 2, totalPages: 5, total: 47, limit: 10 }}
+        onPageChange={onPageChange}
+      />,
+    );
     expect(screen.getByText('11-20 of 47')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '2' })).toHaveAttribute('aria-current', 'page');
     await userEvent.click(screen.getByRole('button', { name: /next page/i }));
@@ -51,7 +56,9 @@ describe('Pagination', () => {
   });
 
   it('disables previous on the first page', () => {
-    render(<Pagination pagination={{ page: 1, totalPages: 1, total: 3, limit: 10 }} onPageChange={() => {}} />);
+    render(
+      <Pagination pagination={{ page: 1, totalPages: 1, total: 3, limit: 10 }} onPageChange={() => {}} />,
+    );
     expect(screen.getByRole('button', { name: /previous page/i })).toBeDisabled();
   });
 });

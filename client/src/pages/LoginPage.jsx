@@ -28,8 +28,7 @@ export default function LoginPage() {
     try {
       const { user } = await login(values).unwrap();
       toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
-    } catch {
-    }
+    } catch {}
   };
 
   const fillDemo = (d) => {
@@ -45,8 +44,20 @@ export default function LoginPage() {
             {errorMessage(error)}
           </div>
         )}
-        <Input label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <Input label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <Input
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
         <Button type="submit" className="w-full" size="lg" loading={isLoading}>
           Sign in
         </Button>

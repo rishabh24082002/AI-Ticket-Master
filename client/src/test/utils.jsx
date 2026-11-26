@@ -14,7 +14,10 @@ export const authState = (role) =>
     ? { auth: { user: users[role], accessToken: 'token', status: 'authenticated' } }
     : { auth: { user: null, accessToken: null, status: 'unauthenticated' } };
 
-export function renderWithProviders(ui, { route = '/', preloadedState, path = '*', extraRoutes = null } = {}) {
+export function renderWithProviders(
+  ui,
+  { route = '/', preloadedState, path = '*', extraRoutes = null } = {},
+) {
   const store = makeStore(preloadedState);
   const result = render(
     <Provider store={store}>

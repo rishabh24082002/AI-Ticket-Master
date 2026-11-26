@@ -16,7 +16,16 @@ const SIZES = {
   icon: 'h-9 w-9 justify-center',
 };
 
-export function Button({ variant = 'primary', size = 'md', loading = false, icon: Icon, className, children, disabled, ...props }) {
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  icon: Icon,
+  className,
+  children,
+  disabled,
+  ...props
+}) {
   return (
     <button
       type="button"

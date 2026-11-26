@@ -5,8 +5,7 @@ const storeSession = async (_arg, { dispatch, queryFulfilled }) => {
   try {
     const { data } = await queryFulfilled;
     dispatch(setCredentials(data));
-  } catch {
-  }
+  } catch {}
 };
 
 export const authApi = baseApi.injectEndpoints({

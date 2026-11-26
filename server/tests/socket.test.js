@@ -82,7 +82,11 @@ describe('Socket.IO real-time layer', () => {
     cs.on('message:new', ({ message }) => customerSeen.push(message.body));
 
     const noteForAgent = waitFor(as, 'message:new');
-    const ackNote = await emit(as, 'message:send', { ticketId: t._id, body: 'internal: check logs', isInternal: true });
+    const ackNote = await emit(as, 'message:send', {
+      ticketId: t._id,
+      body: 'internal: check logs',
+      isInternal: true,
+    });
     expect(ackNote.ok).toBe(true);
     expect((await noteForAgent).message.body).toBe('internal: check logs');
 
@@ -121,7 +125,10 @@ describe('Socket.IO real-time layer', () => {
     });
     const customerUpdated = waitFor(cs, 'ticket:updated');
 
-    await createTicket(customer.token, { subject: 'Charged twice refund', description: 'I was charged twice on my card' });
+    await createTicket(customer.token, {
+      subject: 'Charged twice refund',
+      description: 'I was charged twice on my card',
+    });
     expect((await adminCreated).ticket.subject).toBe('Charged twice refund');
     expect((await adminTriaged).ai.suggestedCategory).toBe('billing');
     expect((await customerUpdated).ticket.ai).toBeUndefined();

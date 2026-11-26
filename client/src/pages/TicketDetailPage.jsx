@@ -63,7 +63,14 @@ export default function TicketDetailPage() {
           Back
         </Button>
         {isAdmin && (
-          <Button variant="ghost" size="sm" icon={Trash2} loading={deleting} onClick={handleDelete} className="text-red-600 hover:bg-red-50">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={Trash2}
+            loading={deleting}
+            onClick={handleDelete}
+            className="text-red-600 hover:bg-red-50"
+          >
             Delete
           </Button>
         )}
@@ -84,10 +91,13 @@ export default function TicketDetailPage() {
               <div className="mt-3 flex items-center gap-2 text-sm text-slate-500">
                 <Avatar name={ticket.customer?.name} size="sm" />
                 <span>
-                  <span className="font-medium text-slate-700">{ticket.customer?.name}</span> opened this on {formatDateTime(ticket.createdAt)}
+                  <span className="font-medium text-slate-700">{ticket.customer?.name}</span> opened this on{' '}
+                  {formatDateTime(ticket.createdAt)}
                 </span>
               </div>
-              <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-700">{ticket.description}</p>
+              <p className="mt-4 text-sm leading-relaxed whitespace-pre-wrap text-slate-700">
+                {ticket.description}
+              </p>
               {ticket.tags?.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {ticket.tags.map((t) => (
@@ -110,7 +120,11 @@ export default function TicketDetailPage() {
         </div>
 
         <aside className="space-y-6">
-          {isStaff ? <StaffTicketActions ticket={ticket} user={user} canManage={canManage} /> : <CustomerTicketActions ticket={ticket} />}
+          {isStaff ? (
+            <StaffTicketActions ticket={ticket} user={user} canManage={canManage} />
+          ) : (
+            <CustomerTicketActions ticket={ticket} />
+          )}
           {isStaff && <AIInsightsPanel ticket={ticket} canManage={canManage} />}
           <RatingCard ticket={ticket} canRate={!isStaff && ['resolved', 'closed'].includes(ticket.status)} />
           <SlaCard ticket={ticket} />

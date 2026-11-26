@@ -3,7 +3,12 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import { Bell } from 'lucide-react';
 import clsx from 'clsx';
-import { allRead, cleared, selectNotifications, selectUnreadCount } from '../../features/notifications/notificationsSlice';
+import {
+  allRead,
+  cleared,
+  selectNotifications,
+  selectUnreadCount,
+} from '../../features/notifications/notificationsSlice';
 import { timeAgo } from '../../utils/format';
 
 export function NotificationBell() {
@@ -51,16 +56,29 @@ export function NotificationBell() {
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
             <span className="text-sm font-semibold">Notifications</span>
             {items.length > 0 && (
-              <button type="button" className="text-xs text-slate-500 hover:text-slate-800" onClick={() => dispatch(cleared())}>
+              <button
+                type="button"
+                className="text-xs text-slate-500 hover:text-slate-800"
+                onClick={() => dispatch(cleared())}
+              >
                 Clear all
               </button>
             )}
           </div>
           <ul className="max-h-96 overflow-y-auto">
-            {items.length === 0 && <li className="px-4 py-8 text-center text-sm text-slate-500">You&apos;re all caught up</li>}
+            {items.length === 0 && (
+              <li className="px-4 py-8 text-center text-sm text-slate-500">You&apos;re all caught up</li>
+            )}
             {items.map((n) => (
-              <li key={n.id} className={clsx('border-b border-slate-50 last:border-0', !n.read && 'bg-blue-50/40')}>
-                <Link to={n.ticketId ? `/tickets/${n.ticketId}` : '#'} onClick={() => setOpen(false)} className="block px-4 py-3 hover:bg-slate-50">
+              <li
+                key={n.id}
+                className={clsx('border-b border-slate-50 last:border-0', !n.read && 'bg-blue-50/40')}
+              >
+                <Link
+                  to={n.ticketId ? `/tickets/${n.ticketId}` : '#'}
+                  onClick={() => setOpen(false)}
+                  className="block px-4 py-3 hover:bg-slate-50"
+                >
                   <p className="text-sm font-medium text-slate-900">{n.title}</p>
                   {n.message && <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{n.message}</p>}
                   <p className="mt-1 text-[11px] text-slate-400">{timeAgo(n.at)}</p>

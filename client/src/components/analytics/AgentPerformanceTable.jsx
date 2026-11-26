@@ -15,12 +15,24 @@ export function AgentPerformanceTable({ agents }) {
       <table className="w-full text-sm">
         <thead className="text-xs font-medium tracking-wide text-slate-500 uppercase">
           <tr className="border-b border-slate-100">
-            <th scope="col" className="py-2 pr-3 text-left">Agent</th>
-            <th scope="col" className="px-3 py-2 text-left">Resolved</th>
-            <th scope="col" className="px-3 py-2 text-right">Active</th>
-            <th scope="col" className="px-3 py-2 text-right">Overdue</th>
-            <th scope="col" className="px-3 py-2 text-right">Avg resolution</th>
-            <th scope="col" className="py-2 pl-3 text-right">Rating</th>
+            <th scope="col" className="py-2 pr-3 text-left">
+              Agent
+            </th>
+            <th scope="col" className="px-3 py-2 text-left">
+              Resolved
+            </th>
+            <th scope="col" className="px-3 py-2 text-right">
+              Active
+            </th>
+            <th scope="col" className="px-3 py-2 text-right">
+              Overdue
+            </th>
+            <th scope="col" className="px-3 py-2 text-right">
+              Avg resolution
+            </th>
+            <th scope="col" className="py-2 pl-3 text-right">
+              Rating
+            </th>
           </tr>
         </thead>
         <tbody className="tabular divide-y divide-slate-100">
@@ -38,18 +50,24 @@ export function AgentPerformanceTable({ agents }) {
               <td className="min-w-36 px-3 py-2.5">
                 <div className="flex items-center gap-2">
                   <div className="h-1.5 flex-1 rounded-r bg-slate-100">
-                    <div className="h-1.5 rounded-r bg-series-1" style={{ width: `${(a.resolved / maxResolved) * 100}%` }} />
+                    <div
+                      className="h-1.5 rounded-r bg-series-1"
+                      style={{ width: `${(a.resolved / maxResolved) * 100}%` }}
+                    />
                   </div>
                   <span className="w-6 text-right font-medium">{a.resolved}</span>
                 </div>
               </td>
               <td className="px-3 py-2.5 text-right">{a.activeTickets}</td>
-              <td className={`px-3 py-2.5 text-right ${a.overdue ? 'font-medium text-red-600' : ''}`}>{a.overdue}</td>
+              <td className={`px-3 py-2.5 text-right ${a.overdue ? 'font-medium text-red-600' : ''}`}>
+                {a.overdue}
+              </td>
               <td className="px-3 py-2.5 text-right">{formatHours(a.avgResolutionHours)}</td>
               <td className="py-2.5 pl-3 text-right">
                 {a.avgRating ? (
                   <span className="inline-flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden /> {a.avgRating.toFixed(1)}
+                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden />{' '}
+                    {a.avgRating.toFixed(1)}
                   </span>
                 ) : (
                   '-'

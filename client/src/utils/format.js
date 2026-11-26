@@ -18,7 +18,9 @@ export function timeAgo(date) {
 }
 
 export const formatDateTime = (date) =>
-  date ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date)) : '-';
+  date
+    ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))
+    : '-';
 
 export const formatDate = (date) =>
   date ? new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(new Date(date)) : '-';

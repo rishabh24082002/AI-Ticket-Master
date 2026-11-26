@@ -19,7 +19,11 @@ export function useTicketRoom(ticketId) {
         const others = prev.filter((u) => u.id !== user.id);
         return isTyping ? [...others, user] : others;
       });
-      if (isTyping) timers.set(user.id, setTimeout(() => setTypingUsers((p) => p.filter((u) => u.id !== user.id)), 5000));
+      if (isTyping)
+        timers.set(
+          user.id,
+          setTimeout(() => setTypingUsers((p) => p.filter((u) => u.id !== user.id)), 5000),
+        );
     };
     socket.on('typing', onTyping);
 

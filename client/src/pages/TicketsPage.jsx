@@ -19,9 +19,14 @@ export default function TicketsPage() {
   const { params, update, reset, activeFilterCount } = useTicketQueryParams();
   const { data, isLoading, isFetching, error, refetch } = useGetTicketsQuery(params);
 
-  const title = role === ROLES.CUSTOMER ? 'My tickets' : role === ROLES.AGENT ? 'Ticket queue' : 'All tickets';
+  const title =
+    role === ROLES.CUSTOMER ? 'My tickets' : role === ROLES.AGENT ? 'Ticket queue' : 'All tickets';
   const description =
-    role === ROLES.AGENT ? 'Tickets assigned to you and the unassigned queue' : role === ROLES.ADMIN ? 'Every ticket across the platform' : 'Track your support requests';
+    role === ROLES.AGENT
+      ? 'Tickets assigned to you and the unassigned queue'
+      : role === ROLES.ADMIN
+        ? 'Every ticket across the platform'
+        : 'Track your support requests';
 
   return (
     <>
@@ -37,27 +42,61 @@ export default function TicketsPage() {
         }
       />
       <Card className="overflow-hidden">
-        <TicketFilters params={params} update={update} reset={reset} activeFilterCount={activeFilterCount} isStaff={isStaff} />
-        <div className={isFetching && !isLoading ? 'opacity-60 transition-opacity' : undefined} aria-busy={isFetching}>
+        <TicketFilters
+          params={params}
+          update={update}
+          reset={reset}
+          activeFilterCount={activeFilterCount}
+          isStaff={isStaff}
+        />
+        <div
+          className={isFetching && !isLoading ? 'opacity-60 transition-opacity' : undefined}
+          aria-busy={isFetching}
+        >
           {isLoading ? (
             <TicketListSkeleton />
           ) : error ? (
             <ErrorState error={error} onRetry={refetch} />
           ) : data.items.length === 0 ? (
             activeFilterCount ? (
-              <EmptyState icon={SearchX} title="No tickets match these filters" description="Try a different search or clear the filters." action={<Button variant="secondary" size="sm" onClick={reset}>Clear filters</Button>} />
+              <EmptyState
+                icon={SearchX}
+                title="No tickets match these filters"
+                description="Try a different search or clear the filters."
+                action={
+                  <Button variant="secondary" size="sm" onClick={reset}>
+                    Clear filters
+                  </Button>
+                }
+              />
             ) : (
               <EmptyState
                 title="No tickets yet"
-                description={role === ROLES.CUSTOMER ? 'Need help? Open a ticket and our team will get back to you.' : 'New tickets will appear here in real time.'}
-                action={role === ROLES.CUSTOMER && <Link to="/tickets/new"><Button size="sm" icon={Plus}>New ticket</Button></Link>}
+                description={
+                  role === ROLES.CUSTOMER
+                    ? 'Need help? Open a ticket and our team will get back to you.'
+                    : 'New tickets will appear here in real time.'
+                }
+                action={
+                  role === ROLES.CUSTOMER && (
+                    <Link to="/tickets/new">
+                      <Button size="sm" icon={Plus}>
+                        New ticket
+                      </Button>
+                    </Link>
+                  )
+                }
               />
             )
           ) : (
             <TicketList tickets={data.items} showCustomer={isStaff} showAI={isStaff} />
           )}
         </div>
-        <Pagination pagination={data?.pagination} onPageChange={(page) => update({ page })} onLimitChange={(limit) => update({ limit })} />
+        <Pagination
+          pagination={data?.pagination}
+          onPageChange={(page) => update({ page })}
+          onLimitChange={(limit) => update({ limit })}
+        />
       </Card>
     </>
   );
