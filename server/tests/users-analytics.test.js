@@ -109,6 +109,12 @@ describe('GET /api/analytics/overview', () => {
 });
 
 describe('API hardening', () => {
+  it('describes the API at the /api root', async () => {
+    const res = await api().get('/api');
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ name: 'SupportIQ API', health: '/api/health' });
+  });
+
   it('returns JSON 404 for unknown routes', async () => {
     const res = await api().get('/api/nope');
     expect(res.status).toBe(404);

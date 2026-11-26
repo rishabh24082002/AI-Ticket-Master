@@ -7,6 +7,25 @@ import analyticsRoutes from './analytics.routes.js';
 
 const router = Router();
 
+router.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    data: {
+      name: 'SupportIQ API',
+      version: '1.0.0',
+      status: 'running',
+      health: '/api/health',
+      documentation: 'https://github.com/rishabh24082002/AI-Ticket-Master#api-reference',
+      endpoints: {
+        auth: '/api/auth (register, login, refresh, logout, me, change-password)',
+        tickets: '/api/tickets (list, create, stats, :id, assign, rating, messages, ai)',
+        users: '/api/users (admin)',
+        analytics: '/api/analytics/overview (admin)',
+      },
+    },
+  });
+});
+
 router.get('/health', (_req, res) => {
   const dbUp = mongoose.connection.readyState === 1;
   res.status(dbUp ? 200 : 503).json({

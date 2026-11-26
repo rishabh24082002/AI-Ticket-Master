@@ -42,7 +42,7 @@ real-time chat with AI-drafted replies, and admins run the operation from a live
 | **Advanced ticket management** | Lifecycle `open → in_progress → waiting_on_customer → resolved → closed` with automatic transitions, reopen, audit history, SLA deadlines, ratings, internal notes, optimistic concurrency. [`ticket.service.js`](server/src/services/ticket.service.js) |
 | **Assignment & priority management** | Admin assign / unassign / **auto-assign to least-loaded agent**; agents claim & release; priority changes recompute SLA deadlines; AI escalates urgent issues. |
 | **Search, filter, sort, pagination** | Weighted full-text search + ticket-number lookup; multi-value filters (status, priority, category, sentiment, assignee, overdue, date range); semantic priority sort; offset pagination for lists, cursor pagination for messages. State is kept in the URL. |
-| **REST API (Node/Express)** | Layered: routes → validation → controllers → services → models. Consistent JSON envelope. 28 endpoints, documented below and in Postman. |
+| **REST API (Node/Express)** | Layered: routes → validation → controllers → services → models. Consistent JSON envelope. 29 endpoints, documented below and in Postman. |
 | **MongoDB design & optimisation** | Compound indexes matched to real query shapes, text index, `lean()` reads, projections, parallel `find`+`count`, index-friendly aggregations, atomic counters. [Details](#database-design--query-optimisation) |
 | **Real-time messaging (Socket.IO)** | JWT-authenticated sockets, per-ticket rooms with a separate staff room for internal notes, typing indicators, live ticket/queue/dashboard updates, notifications, online-staff presence. [`socket/`](server/src/socket) |
 | **Admin analytics dashboard** | Two complementary views. **Dashboard** (operations, "what needs action now"): active/unassigned/overdue/urgent/new-today counters, unassigned queue with one-click auto-assign, overdue tickets, team online status & workload, AI-flagged unhappy customers. **Analytics** (reports, "how did we do"): created/resolved/net backlog for 7/30/90 days, SLA compliance, first-response & resolution times, CSAT, AI usage, daily trend, status/priority/category/sentiment breakdowns, agent performance. Both refresh live over Socket.IO. |
@@ -50,7 +50,7 @@ real-time chat with AI-drafted replies, and admins run the operation from a live
 | **Clean, reusable React components** | UI kit (`Button`, `Input`, `Select`, `Card`, `Badge`, `Modal`, `Pagination`, `StatCard`, …) and feature components (`TicketList`, `TicketFilters`, `TicketChat`, `AIInsightsPanel`, charts). |
 | **Proper state management** | Redux Toolkit + RTK Query: server cache with tag invalidation, single-flight token refresh, socket events written straight into the cache. |
 | **Responsive UI** | Mobile drawer navigation, tables that turn into cards on small screens, responsive grids throughout. |
-| **Testing** | **64 API tests** (auth, RBAC, tickets, messaging, assignment, analytics, security, Socket.IO) + **29 frontend tests**, and a Postman collection with **57 assertions**. CI on GitHub Actions. |
+| **Testing** | **65 API tests** (auth, RBAC, tickets, messaging, assignment, analytics, security, Socket.IO) + **29 frontend tests**, and a Postman collection with **57 assertions**. CI on GitHub Actions. |
 
 ---
 
@@ -273,6 +273,7 @@ Success: `{ "success": true, "message"?: string, "data": … }` · Error: `{ "su
 | POST | `/users` | admin | Create user with any role |
 | GET / PATCH / DELETE | `/users/:id` | admin | Read / update role or active flag / delete |
 | GET | `/analytics/overview?days=30` | admin | Dashboard metrics (1–365 days) |
+| GET | `/` | public | API info (name, status, endpoint overview) |
 | GET | `/health` | public | Liveness + DB status |
 
 ### Postman
@@ -409,7 +410,7 @@ route-level code splitting (the chart library only loads for the analytics page)
 
 ```bash
 npm test                          # everything
-npm test --prefix server          # 64 API tests (Vitest + Supertest + in-memory MongoDB + socket.io-client)
+npm test --prefix server          # 65 API tests (Vitest + Supertest + in-memory MongoDB + socket.io-client)
 npm test --prefix client          # 29 component/state tests (Vitest + React Testing Library)
 ```
 
