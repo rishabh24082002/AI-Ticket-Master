@@ -10,7 +10,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState } from '../components/ui/Feedback';
 import { TicketList, TicketListSkeleton } from '../components/tickets/TicketList';
 import { ROLES } from '../utils/constants';
-import AnalyticsPage from './AnalyticsPage';
+import AdminDashboard from './AdminDashboard';
 
 function TicketPanel({ title, subtitle, query, link, emptyTitle, showAI }) {
   const { data, isLoading, error, refetch } = useGetTicketsQuery(query);
@@ -97,7 +97,7 @@ function AgentDashboard({ user }) {
 
 export default function DashboardPage() {
   const user = useSelector(selectUser);
-  if (user.role === ROLES.ADMIN) return <AnalyticsPage />;
+  if (user.role === ROLES.ADMIN) return <AdminDashboard />;
   if (user.role === ROLES.AGENT) return <AgentDashboard user={user} />;
   return <CustomerDashboard user={user} />;
 }

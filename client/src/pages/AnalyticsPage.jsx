@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { AlertTriangle, Bot, Clock, Inbox, Smile, Timer, UserX, CheckCircle2 } from 'lucide-react';
+import { Bot, CheckCircle2, Clock, Inbox, Smile, Target, Timer, TrendingDown, TrendingUp } from 'lucide-react';
 import { useGetOverviewQuery } from '../services/analyticsApi';
-import { selectOnlineStaff } from '../features/presence/presenceSlice';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Card, CardBody, CardHeader } from '../components/ui/Card';
 import { StatCard } from '../components/ui/StatCard';
@@ -54,19 +52,22 @@ function AnalyticsSkeleton() {
   );
 }
 
-/** Admin dashboard - refreshes itself in real time via the `analytics:invalidate` socket event. */
+/**
+ * Admin REPORTS: how support performed over a period (trends, SLA %, CSAT, agent performance).
+ * The day-to-day "what needs action now" view is the admin Dashboard (AdminDashboard.jsx).
+ * Still refreshes in real time via the `analytics:invalidate` socket event.
+ */
 export default function AnalyticsPage() {
   const [days, setDays] = useState(30);
   const { data, isLoading, isFetching, error, refetch } = useGetOverviewQuery(days);
-  const onlineStaff = useSelector(selectOnlineStaff);
 
   const k = data?.kpis;
 
   return (
     <>
       <PageHeader
-        title="Support analytics"
-        description={`Live overview · ${onlineStaff.length} staff online${isFetching && !isLoading ? ' · updating...' : ''}`}
+        title="Reports & analytics"
+        description={`Support performance over the last ${days} days${isFetching && !isLoading ? ' · updating...' : ''}`}
         actions={<RangePicker value={days} onChange={setDays} />}
       />
 
@@ -79,12 +80,19 @@ export default function AnalyticsPage() {
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatCard label="Active tickets" value={k.activeTickets} hint={`${k.totalTickets} total`} icon={Inbox} tone="blue" to="/tickets?status=open" />
-            <StatCard label="Unassigned" value={k.unassignedTickets} hint="Waiting in queue" icon={UserX} tone="amber" to="/tickets?assignedTo=unassigned" />
-            <StatCard label="Overdue (SLA)" value={k.overdueTickets} hint="Past resolution target" icon={AlertTriangle} tone="red" to="/tickets?overdue=true" />
-            <StatCard label="Resolved" value={k.resolvedInRange} hint={`${k.createdInRange} created in ${days}d`} icon={CheckCircle2} tone="green" />
-            <StatCard label="Avg first response" value={formatHours(k.avgFirstResponseHours)} hint={`SLA met: ${pct(k.firstResponseSlaRate)}`} icon={Clock} />
-            <StatCard label="Avg resolution time" value={formatHours(k.avgResolutionHours)} hint={`SLA met: ${pct(k.resolutionSlaRate)}`} icon={Timer} />
+            {/* Period metrics only - the "right now" numbers (active, unassigned, overdue) live on the Dashboard. */}
+            <StatCard label={`Created (${days}d)`} value={k.createdInRange} hint={`${k.totalTickets} tickets all-time`} icon={Inbox} tone="blue" />
+            <StatCard label={`Resolved (${days}d)`} value={k.resolvedInRange} hint="Tickets closed out in this period" icon={CheckCircle2} tone="green" />
+            <StatCard
+              label="Net backlog change"
+              value={`${k.createdInRange - k.resolvedInRange > 0 ? '+' : ''}${k.createdInRange - k.resolvedInRange}`}
+              hint={k.createdInRange > k.resolvedInRange ? 'Backlog growing: more created than resolved' : 'Backlog shrinking or steady'}
+              icon={k.createdInRange > k.resolvedInRange ? TrendingUp : TrendingDown}
+              tone={k.createdInRange > k.resolvedInRange ? 'amber' : 'green'}
+            />
+            <StatCard label="Resolution SLA met" value={pct(k.resolutionSlaRate)} hint={`First response SLA met: ${pct(k.firstResponseSlaRate)}`} icon={Target} tone="violet" />
+            <StatCard label="Avg first response" value={formatHours(k.avgFirstResponseHours)} hint="Time until the first staff reply" icon={Clock} />
+            <StatCard label="Avg resolution time" value={formatHours(k.avgResolutionHours)} hint="Created to resolved" icon={Timer} />
             <StatCard label="Customer satisfaction" value={k.csat ? `${k.csat.toFixed(1)} / 5` : '-'} hint={`${k.ratingsCount} ratings`} icon={Smile} tone="violet" />
             <StatCard label="AI-assisted replies" value={k.aiAssistedReplies} hint={`AI triage: ${data.aiProviders.claude} Claude · ${data.aiProviders.heuristic} heuristic`} icon={Bot} tone="violet" />
           </div>
