@@ -50,7 +50,7 @@ real-time chat with AI-drafted replies, and admins run the operation from a live
 | **Clean, reusable React components** | UI kit (`Button`, `Input`, `Select`, `Card`, `Badge`, `Modal`, `Pagination`, `StatCard`, …) and feature components (`TicketList`, `TicketFilters`, `TicketChat`, `AIInsightsPanel`, charts). |
 | **Proper state management** | Redux Toolkit + RTK Query: server cache with tag invalidation, single-flight token refresh, socket events written straight into the cache. |
 | **Responsive UI** | Mobile drawer navigation, tables that turn into cards on small screens, responsive grids throughout. |
-| **Testing** | **63 API tests** (auth, RBAC, tickets, messaging, assignment, analytics, security, Socket.IO) + **27 frontend tests**, and a Postman collection with **57 assertions**. CI on GitHub Actions. |
+| **Testing** | **64 API tests** (auth, RBAC, tickets, messaging, assignment, analytics, security, Socket.IO) + **29 frontend tests**, and a Postman collection with **57 assertions**. CI on GitHub Actions. |
 
 ---
 
@@ -408,14 +408,14 @@ single-hue bars with values printed on every row, a diverging blue↔grey↔red 
 
 ```bash
 npm test                          # everything
-npm test --prefix server          # 63 API tests (Vitest + Supertest + in-memory MongoDB + socket.io-client)
-npm test --prefix client          # 27 component/state tests (Vitest + React Testing Library)
+npm test --prefix server          # 64 API tests (Vitest + Supertest + in-memory MongoDB + socket.io-client)
+npm test --prefix client          # 29 component/state tests (Vitest + React Testing Library)
 ```
 
 | Suite | Covers |
 |---|---|
 | `auth.test.js` | Register/login, role-escalation attempt, weak passwords, account enumeration, NoSQL injection, refresh rotation, CSRF header, logout & password-change revocation |
-| `tickets.test.js` | AI triage & escalation rules, RBAC scoping per role, search (text & number), filters, semantic sort, pagination, 404-not-403, customer field rules, claim/release/conflicts, auto-assign, SLA recompute, optimistic concurrency, internal notes, status automation, cursor pagination, ratings, AI endpoints |
+| `tickets.test.js` | AI triage & escalation rules, dashboard counters always match the lists their cards link to, RBAC scoping per role, search (text & number), filters, semantic sort, pagination, 404-not-403, customer field rules, claim/release/conflicts, auto-assign, SLA recompute, optimistic concurrency, internal notes, status automation, cursor pagination, ratings, AI endpoints |
 | `users-analytics.test.js` | Admin CRUD, self-protection, deactivation revokes access & requeues tickets, analytics KPIs/trend/agent stats, JSON 404, malformed JSON, invalid ids, security headers |
 | `socket.test.js` | JWT handshake, room access control, live delivery, internal notes hidden from customers, typing relay, sanitized ticket events |
 | `ai.test.js` | Heuristic classification, sentiment, priority escalation, reply drafting |
