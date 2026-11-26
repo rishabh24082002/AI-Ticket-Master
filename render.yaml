@@ -1,0 +1,30 @@
+# Render Blueprint - one web service serving the API, Socket.IO and the built React app (same origin).
+# Dashboard -> New -> Blueprint -> select this repo. You'll be asked for the `sync: false` values.
+services:
+  - type: web
+    name: supportiq
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: "true"
+      - key: SEED_ON_START # seeds demo data only when the database is empty
+        value: "true"
+      - key: MONGODB_URI # MongoDB Atlas connection string
+        sync: false
+      - key: CLIENT_URL # your Render URL, e.g. https://supportiq.onrender.com
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY # optional - enables Claude-powered AI (heuristic engine otherwise)
+        sync: false
