@@ -9,7 +9,7 @@ import { StatCard } from '../components/ui/StatCard';
 import { Button } from '../components/ui/Button';
 import { EmptyState, ErrorState } from '../components/ui/Feedback';
 import { TicketList, TicketListSkeleton } from '../components/tickets/TicketList';
-import { ROLES } from '../utils/constants';
+import { ACTIVE_PARAM, ROLES } from '../utils/constants';
 import AdminDashboard from './AdminDashboard';
 
 function TicketPanel({ title, subtitle, query, link, emptyTitle, showAI }) {
@@ -52,7 +52,7 @@ function CustomerDashboard({ user }) {
         }
       />
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Open requests" value={s?.active} icon={Inbox} tone="blue" to="/tickets?status=open" />
+        <StatCard label="Active requests" value={s?.active} hint="Not yet resolved" icon={Inbox} tone="blue" to={`/tickets?status=${ACTIVE_PARAM}`} />
         <StatCard label="Awaiting your reply" value={s?.byStatus?.waiting_on_customer ?? 0} icon={MessageCircleQuestion} tone="amber" to="/tickets?status=waiting_on_customer" />
         <StatCard label="Resolved" value={s?.byStatus?.resolved ?? 0} icon={CheckCircle2} tone="green" to="/tickets?status=resolved" />
         <StatCard label="All tickets" value={s?.total} icon={Clock} to="/tickets" />
@@ -68,25 +68,25 @@ function AgentDashboard({ user }) {
     <>
       <PageHeader title={`Welcome back, ${user.name.split(' ')[0]}`} description="Your workload and the shared queue, updated in real time." />
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Assigned to me" value={s?.assignedToMe} hint="Active tickets" icon={UserCheck} tone="blue" to="/tickets?assignedTo=me" />
-        <StatCard label="Unassigned queue" value={s?.unassigned} hint="Ready to claim" icon={UserX} tone="amber" to="/tickets?assignedTo=unassigned" />
+        <StatCard label="Assigned to me" value={s?.assignedToMe} hint="Active tickets" icon={UserCheck} tone="blue" to={`/tickets?assignedTo=me&status=${ACTIVE_PARAM}`} />
+        <StatCard label="Unassigned queue" value={s?.unassigned} hint="Ready to claim" icon={UserX} tone="amber" to={`/tickets?assignedTo=unassigned&status=${ACTIVE_PARAM}`} />
         <StatCard label="Overdue" value={s?.overdue} hint="Past SLA target" icon={AlertTriangle} tone="red" to="/tickets?overdue=true" />
-        <StatCard label="Urgent & high" value={(s?.byPriority?.urgent ?? 0) + (s?.byPriority?.high ?? 0)} hint="Active" icon={Clock} tone="violet" to="/tickets?priority=urgent" />
+        <StatCard label="Urgent & high" value={(s?.byPriority?.urgent ?? 0) + (s?.byPriority?.high ?? 0)} hint="Active" icon={Clock} tone="violet" to={`/tickets?priority=urgent,high&status=${ACTIVE_PARAM}`} />
       </div>
       <div className="space-y-6">
         <TicketPanel
           title="My active tickets"
           subtitle="Sorted by priority"
-          query={{ assignedTo: 'me', status: 'open,in_progress,waiting_on_customer', sortBy: 'priority', limit: 5 }}
-          link="/tickets?assignedTo=me&sortBy=priority"
+          query={{ assignedTo: 'me', status: ACTIVE_PARAM, sortBy: 'priority', limit: 5 }}
+          link={`/tickets?assignedTo=me&status=${ACTIVE_PARAM}&sortBy=priority`}
           emptyTitle="Nothing assigned to you - claim a ticket from the queue"
           showAI
         />
         <TicketPanel
           title="Unassigned queue"
           subtitle="Oldest SLA deadline first"
-          query={{ assignedTo: 'unassigned', status: 'open,in_progress,waiting_on_customer', sortBy: 'slaDue', order: 'asc', limit: 5 }}
-          link="/tickets?assignedTo=unassigned&sortBy=slaDue&order=asc"
+          query={{ assignedTo: 'unassigned', status: ACTIVE_PARAM, sortBy: 'slaDue', order: 'asc', limit: 5 }}
+          link={`/tickets?assignedTo=unassigned&status=${ACTIVE_PARAM}&sortBy=slaDue&order=asc`}
           emptyTitle="The queue is empty 🎉"
           showAI
         />

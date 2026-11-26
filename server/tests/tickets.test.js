@@ -295,6 +295,46 @@ describe('rating & AI assistance', () => {
   });
 });
 
+describe('dashboard counters match the list their card links to', () => {
+  // Each dashboard card shows a number from /tickets/stats and links to /tickets?<filters>.
+  // If these ever disagree, users click "4 active" and land on an empty list.
+  const ACTIVE = 'open,in_progress,waiting_on_customer';
+  const total = async (token, query) => (await api().get(`/api/tickets?${query}`).set(auth(token))).body.data.pagination.total;
+
+  it('holds for customers, agents and admins across mixed statuses', async () => {
+    const customer = await createUser('customer');
+    const agent = await createUser('agent');
+    const admin = await createUser('admin');
+
+    const tickets = [];
+    for (let i = 0; i < 6; i += 1) tickets.push(await createTicket(customer.token, { priority: ['low', 'high', 'urgent'][i % 3] }));
+    await drain();
+    // Spread tickets across every status & assignment state.
+    await Ticket.updateOne({ _id: tickets[0]._id }, { status: 'in_progress', assignedTo: agent.user._id });
+    await Ticket.updateOne({ _id: tickets[1]._id }, { status: 'waiting_on_customer', assignedTo: agent.user._id });
+    await Ticket.updateOne({ _id: tickets[2]._id }, { status: 'resolved', assignedTo: agent.user._id });
+    await Ticket.updateOne({ _id: tickets[3]._id }, { status: 'closed' }); // closed while unassigned
+
+    const stats = async (token) => (await api().get('/api/tickets/stats').set(auth(token))).body.data;
+
+    const c = await stats(customer.token);
+    expect(c.active).toBe(4);
+    expect(await total(customer.token, `status=${ACTIVE}`)).toBe(c.active);
+    expect(await total(customer.token, 'status=waiting_on_customer')).toBe(c.byStatus.waiting_on_customer);
+
+    const a = await stats(agent.token);
+    expect(await total(agent.token, `assignedTo=me&status=${ACTIVE}`)).toBe(a.assignedToMe);
+    expect(await total(agent.token, `assignedTo=unassigned&status=${ACTIVE}`)).toBe(a.unassigned);
+    expect(await total(agent.token, `priority=urgent,high&status=${ACTIVE}`)).toBe((a.byPriority.urgent ?? 0) + (a.byPriority.high ?? 0));
+    expect(await total(agent.token, 'overdue=true')).toBe(a.overdue);
+
+    const ad = await stats(admin.token);
+    expect(await total(admin.token, `status=${ACTIVE}`)).toBe(ad.active);
+    expect(await total(admin.token, `assignedTo=unassigned&status=${ACTIVE}`)).toBe(ad.unassigned);
+    expect(await total(admin.token, `priority=urgent&status=${ACTIVE}`)).toBe(ad.byPriority.urgent ?? 0);
+  });
+});
+
 describe('GET /api/tickets/stats', () => {
   it('returns counts scoped to the caller', async () => {
     const c1 = await createUser('customer');

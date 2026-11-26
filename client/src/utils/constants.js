@@ -41,6 +41,8 @@ export const SORT_OPTIONS = [
 ];
 
 export const ACTIVE_STATUSES = ['open', 'in_progress', 'waiting_on_customer'];
+/** URL/query value for "not resolved or closed" - must match how the stats endpoint counts "active". */
+export const ACTIVE_PARAM = ACTIVE_STATUSES.join(',');
 
 const toMap = (list) => Object.fromEntries(list.map((o) => [o.value, o.label]));
 export const LABELS = {

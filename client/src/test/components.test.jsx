@@ -5,6 +5,7 @@ import { PriorityBadge, StatusBadge } from '../components/ui/Badge';
 import { Pagination } from '../components/ui/Pagination';
 import { BarList } from '../components/analytics/BarList';
 import { TicketList } from '../components/tickets/TicketList';
+import { FilterSelect } from '../components/tickets/TicketFilters';
 
 describe('badges', () => {
   it('priority badge pairs color with an icon and text label', () => {
@@ -16,6 +17,26 @@ describe('badges', () => {
   it('status badge shows a human label', () => {
     render(<StatusBadge status="waiting_on_customer" />);
     expect(screen.getByText('Waiting on customer')).toBeInTheDocument();
+  });
+});
+
+describe('FilterSelect', () => {
+  const options = [
+    { value: 'urgent', label: 'Urgent' },
+    { value: 'high', label: 'High' },
+  ];
+
+  it('shows a combined label for multi-value filters coming from dashboard links', () => {
+    render(<FilterSelect label="Priority" value="urgent,high" onChange={() => {}} options={options} />);
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('Urgent + High');
+  });
+
+  it('shows "All" when no filter is set and reports changes', async () => {
+    const onChange = vi.fn();
+    render(<FilterSelect label="Priority" value={undefined} onChange={onChange} options={options} />);
+    expect(screen.getByLabelText('Priority')).toHaveDisplayValue('All');
+    await userEvent.selectOptions(screen.getByLabelText('Priority'), 'high');
+    expect(onChange).toHaveBeenCalledWith('high');
   });
 });
 

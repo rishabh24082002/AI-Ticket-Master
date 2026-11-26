@@ -1,18 +1,30 @@
 import { useEffect, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Search, X } from 'lucide-react';
-import { CATEGORIES, PRIORITIES, SENTIMENTS, SORT_OPTIONS, STATUSES } from '../../utils/constants';
+import { ACTIVE_PARAM, CATEGORIES, PRIORITIES, SENTIMENTS, SORT_OPTIONS, STATUSES } from '../../utils/constants';
 import { useDebounce } from '../../hooks/useDebounce';
+import { formatDate } from '../../utils/format';
 import { Button } from '../ui/Button';
 
 const selectCls = 'h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-700 focus:border-brand-500 focus:outline-none';
 
-function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
+const STATUS_OPTIONS = [{ value: ACTIVE_PARAM, label: 'Active (not resolved)' }, ...STATUSES];
+
+/**
+ * Single-choice dropdown that still displays multi-value filters correctly: links such as
+ * `?priority=urgent,high` (from dashboard cards) show "Urgent + High" instead of a misleading "All".
+ */
+export function FilterSelect({ label, value, onChange, options, allLabel = 'All' }) {
+  const known = !value || options.some((o) => o.value === value);
+  const allOptions = known
+    ? options
+    : [{ value, label: value.split(',').map((v) => options.find((o) => o.value === v)?.label ?? v).join(' + ') }, ...options];
+
   return (
     <label className="flex flex-col gap-1">
       <span className="text-xs font-medium text-slate-500">{label}</span>
-      <select className={selectCls} value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
+      <select className={selectCls} aria-label={label} value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)}>
         <option value="">{allLabel}</option>
-        {options.map((o) => (
+        {allOptions.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
@@ -51,7 +63,7 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-end">
-        <FilterSelect label="Status" value={params.status} onChange={(v) => update({ status: v })} options={STATUSES} />
+        <FilterSelect label="Status" value={params.status} onChange={(v) => update({ status: v })} options={STATUS_OPTIONS} />
         <FilterSelect label="Priority" value={params.priority} onChange={(v) => update({ priority: v })} options={PRIORITIES} />
         <FilterSelect label="Category" value={params.category} onChange={(v) => update({ category: v })} options={CATEGORIES} />
         {isStaff && (
@@ -83,7 +95,7 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
         <div className="col-span-2 flex items-end gap-2 sm:col-span-1 lg:ml-auto">
           <label className="flex flex-1 flex-col gap-1">
             <span className="text-xs font-medium text-slate-500">Sort by</span>
-            <select className={selectCls} value={params.sortBy} onChange={(e) => update({ sortBy: e.target.value })}>
+            <select className={selectCls} aria-label="Sort by" value={params.sortBy} onChange={(e) => update({ sortBy: e.target.value })}>
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -104,9 +116,19 @@ export function TicketFilters({ params, update, reset, activeFilterCount, isStaf
       </div>
 
       {activeFilterCount > 0 && (
-        <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline">
-          <X className="h-3.5 w-3.5" /> Clear {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''}
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {params.from && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">
+              Created since {formatDate(params.from)}
+              <button type="button" onClick={() => update({ from: undefined })} aria-label="Remove date filter" className="rounded-full hover:bg-brand-100">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </span>
+          )}
+          <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline">
+            <X className="h-3.5 w-3.5" /> Clear {activeFilterCount} filter{activeFilterCount > 1 ? 's' : ''}
+          </button>
+        </div>
       )}
     </div>
   );

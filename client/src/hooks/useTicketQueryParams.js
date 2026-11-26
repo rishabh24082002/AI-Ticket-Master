@@ -2,7 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
 const DEFAULTS = { page: 1, limit: 10, sortBy: 'createdAt', order: 'desc' };
-const KEYS = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue', 'sortBy', 'order', 'page', 'limit'];
+const KEYS = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue', 'from', 'sortBy', 'order', 'page', 'limit'];
+const FILTER_KEYS = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue', 'from'];
 
 /**
  * Ticket list state lives in the URL (?status=open&sortBy=priority...) so views are
@@ -41,7 +42,7 @@ export function useTicketQueryParams() {
 
   const reset = useCallback(() => setSearchParams({}, { replace: true }), [setSearchParams]);
 
-  const activeFilterCount = ['search', 'status', 'priority', 'category', 'sentiment', 'assignedTo', 'overdue'].filter((k) => params[k]).length;
+  const activeFilterCount = FILTER_KEYS.filter((k) => params[k]).length;
 
   return { params, update, reset, activeFilterCount };
 }

@@ -14,8 +14,7 @@ import { Avatar } from '../components/ui/Avatar';
 import { PriorityBadge, SentimentBadge } from '../components/ui/Badge';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/Feedback';
 import { errorMessage, timeAgo } from '../utils/format';
-
-const ACTIVE = 'open,in_progress,waiting_on_customer';
+import { ACTIVE_PARAM as ACTIVE } from '../utils/constants';
 
 /** Start of today (local time) - for the "new today" counter. */
 const startOfToday = () => {
@@ -174,10 +173,10 @@ export default function AdminDashboard() {
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatCard label="Active tickets" value={s?.active} hint={`${s?.byStatus?.waiting_on_customer ?? 0} waiting on customer`} icon={Inbox} tone="blue" to={`/tickets?status=${ACTIVE}`} />
-        <StatCard label="Unassigned" value={s?.unassigned} hint="Need an owner" icon={UserX} tone="amber" to="/tickets?assignedTo=unassigned" />
+        <StatCard label="Unassigned" value={s?.unassigned} hint="Need an owner" icon={UserX} tone="amber" to={`/tickets?assignedTo=unassigned&status=${ACTIVE}`} />
         <StatCard label="Overdue (SLA)" value={s?.overdue} hint="Past resolution target" icon={AlertTriangle} tone="red" to="/tickets?overdue=true&sortBy=slaDue&order=asc" />
         <StatCard label="Urgent open" value={s?.byPriority?.urgent ?? 0} hint={`${s?.byPriority?.high ?? 0} high priority`} icon={Flame} tone="red" to={`/tickets?priority=urgent&status=${ACTIVE}`} />
-        <StatCard label="New today" value={today?.pagination.total} hint="Created since midnight" icon={Sparkles} tone="violet" to="/tickets?sortBy=createdAt" />
+        <StatCard label="New today" value={today?.pagination.total} hint="Created since midnight" icon={Sparkles} tone="violet" to={`/tickets?from=${encodeURIComponent(startOfToday())}`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -188,7 +187,7 @@ export default function AdminDashboard() {
             icon={UserX}
             iconClass="text-amber-600"
             query={{ assignedTo: 'unassigned', status: ACTIVE, sortBy: 'slaDue', order: 'asc', limit: 5 }}
-            viewAllTo="/tickets?assignedTo=unassigned&sortBy=slaDue&order=asc"
+            viewAllTo={`/tickets?assignedTo=unassigned&status=${ACTIVE}&sortBy=slaDue&order=asc`}
             emptyTitle="Every ticket has an owner 🎉"
             renderMeta={(t) => <span>{t.isOverdue ? <span className="font-medium text-red-600">SLA breached</span> : `due ${timeAgo(t.sla?.resolutionDue)}`}</span>}
             action={(t) => <AutoAssignButton ticket={t} />}
@@ -217,7 +216,7 @@ export default function AdminDashboard() {
             icon={Sparkles}
             iconClass="text-violet-600"
             query={{ sentiment: 'frustrated,negative', status: ACTIVE, sortBy: 'priority', limit: 4 }}
-            viewAllTo={`/tickets?sentiment=frustrated&status=${ACTIVE}`}
+            viewAllTo={`/tickets?sentiment=frustrated,negative&status=${ACTIVE}&sortBy=priority`}
             emptyTitle="No unhappy customers right now"
             renderMeta={(t) => <SentimentBadge sentiment={t.ai?.sentiment} />}
           />
