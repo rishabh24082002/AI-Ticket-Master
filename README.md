@@ -398,9 +398,8 @@ and a dedicated `{ticket, createdAt}` index. Ticket `history` *is* embedded — 
 **UX details**: skeleton loaders, empty and error states with retry, toast feedback, notification centre with unread count, live/offline indicator,
 route-level code splitting (the chart library only loads for the analytics page), keyboard-accessible controls and visible focus rings.
 
-**Charts** follow a colour-blind-safe palette validated for contrast and CVD separation: a single shared axis for created vs resolved,
-single-hue bars with values printed on every row, a diverging blue↔grey↔red scale for sentiment, legends, hover tooltips, and a
-"view as table" toggle — colour is never the only way to read a value.
+**Charts** use colour-blind-friendly colours, print the number next to every bar, and include legends, hover tooltips and a
+"view as table" option for the trend chart, so you never have to rely on colour alone to read a value.
 
 ---
 

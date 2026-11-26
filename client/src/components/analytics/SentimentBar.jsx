@@ -1,6 +1,6 @@
 import { LABELS } from '../../utils/constants';
 
-// Ordered scale -> diverging encoding: blue (positive) <-> neutral gray <-> red (negative side).
+// Positive = blue, neutral = gray, negative/frustrated = shades of red.
 const ORDER = [
   { key: 'positive', color: '#257de0' },
   { key: 'neutral', color: '#c2c2c2' },
@@ -8,10 +8,7 @@ const ORDER = [
   { key: 'frustrated', color: '#dc3c3d' },
 ];
 
-/**
- * Thin segmented bar + figure rows. The rows carry name, count and share, and each has a
- * swatch, so the bar itself never needs text and color is never the only cue.
- */
+/** Stacked sentiment bar with a list of counts and percentages below it. */
 export function SentimentBar({ data }) {
   const total = ORDER.reduce((n, o) => n + (data[o.key] ?? 0), 0);
   if (!total) return <p className="py-6 text-center text-sm text-slate-500">No analyzed tickets in this period</p>;

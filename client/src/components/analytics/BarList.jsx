@@ -1,8 +1,4 @@
-/**
- * Horizontal bar list (magnitude / part-to-whole). One hue only - the bars encode size,
- * the row label carries identity, and every value is printed so color is never needed.
- * Each row is a hover/focus target with a tooltip showing count and share.
- */
+/** Horizontal bars with the count and percentage printed on each row; hover shows a tooltip. */
 export function BarList({ data, ranked = false, emptyLabel = 'No data in this period' }) {
   const rows = ranked ? [...data].sort((a, b) => b.value - a.value) : data;
   const total = rows.reduce((n, r) => n + r.value, 0);
@@ -23,7 +19,6 @@ export function BarList({ data, ranked = false, emptyLabel = 'No data in this pe
                 <span className="ml-1.5 text-xs font-normal text-ink-secondary">{share}%</span>
               </span>
             </div>
-            {/* 4px rounded data-end, anchored at the baseline (left) */}
             <div className="h-2 w-full rounded-r bg-slate-100">
               <div
                 className="h-2 rounded-r bg-series-1 transition-[width] duration-500 group-hover:brightness-90"

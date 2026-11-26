@@ -3,8 +3,6 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { Table2, LineChart as LineIcon } from 'lucide-react';
 import { formatDate } from '../../utils/format';
 
-// Categorical slots 1 & 2 of the validated reference palette (passes CVD + normal-vision gates).
-// Slot 2 is < 3:1 on white, so the chart always ships a visible legend and a table view (relief rule).
 const SERIES = [
   { key: 'created', label: 'Created', color: '#257de0' },
   { key: 'resolved', label: 'Resolved', color: '#f47230' },
@@ -25,7 +23,7 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
-/** Created vs resolved per day: one shared y-axis (same unit), crosshair tooltip, legend + table toggle. */
+/** Tickets created vs resolved per day, with a tooltip and a "view as table" option. */
 export function TrendChart({ data }) {
   const [asTable, setAsTable] = useState(false);
   const tickEvery = Math.max(1, Math.ceil(data.length / 8));
